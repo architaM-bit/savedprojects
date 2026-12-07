@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Query System Automised</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f5f9; --card: #ffffff; --border: #e6e9f0; --border-soft: #eef1f6;
+    --ink: #0f172a; --ink-2: #334155; --muted: #64748b; --muted-2: #94a3b8;
+    --navy-1: #0b1b4f; --navy-2: #1b2c72; --blue: #2563eb; --blue-soft: #e8efff;
+    --green: #16a34a; --green-2: #10b981; --green-soft: #e7f7ee;
+    --orange: #f97316; --orange-soft: #fff1e6; --amber: #f5b942; --amber-soft: #fff7e3;
+    --red: #dc2626; --red-soft: #fdecec; --violet: #7c3aed; --violet-soft: #f1eafe;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 13px; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  input, select { font: inherit; color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
+
+  /* navbar + hero (same language as Command Centre) */
+  .navbar { height: 64px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+  .brand { display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; }
+  .wordmark { display: flex; flex-direction: column; line-height: 1; }
+  .wordmark .w { font-size: 26px; font-weight: 700; font-style: italic; color: var(--navy-2); letter-spacing: -0.5px; }
+  .wordmark .w b { color: var(--blue); }
+  .wordmark .tag { font-size: 8px; color: var(--muted); margin-top: 3px; }
+  .brand-logo { height: 48px; width: auto; display: block; }
+  .brand .divider { width: 1px; height: 20px; background: var(--border); }
+  .crumb { font-size: 13px; color: var(--muted); }
+  .crumb b { color: var(--ink); font-weight: 600; }
+  .user { display: flex; align-items: center; gap: 8px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 12px; }
+  .hero { background: linear-gradient(180deg, var(--navy-1) 0%, var(--navy-2) 100%); padding: 24px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .greeting { font-size: 11px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: #5cc8ff; }
+  .hero h1 { margin: 8px 0 6px; font-size: 20px; font-weight: 600; }
+  .hero-sub { color: #dbe3ff; font-size: 12px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ctl-btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; color: #fff; font-size: 12px; font-weight: 500; }
+  .ctl-btn:hover { background: rgba(255,255,255,.18); }
+  .ctl-btn .badge { background: var(--amber); color: var(--ink); border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 600; }
+
+  .body { padding: 24px; max-width: 1560px; margin: 0 auto; }
+  .layout { display: grid; grid-template-columns: minmax(380px, 480px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .side { position: sticky; top: 16px; display: grid; gap: 16px; min-width: 0; }
+  @media (max-width: 1050px) { .layout { grid-template-columns: 1fr; } .side { position: static; } }
+
+  /* pinned strip */
+  .pins { margin-bottom: 20px; }
+  .pins-head { font-size: 11px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--ink-2); margin-bottom: 8px; }
+  .pins-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+  .pin { min-width: 220px; max-width: 280px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; text-align: left; }
+  .pin:hover { border-color: var(--blue); }
+  .pin .k-value { font-size: 20px; font-weight: 600; margin-top: 6px; color: var(--navy-2); }
+
+  /* steps */
+  .step { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; }
+  .step-h { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px 12px; }
+  .step-n { width: 24px; height: 24px; border-radius: 50%; background: var(--navy-2); color: #fff; font-weight: 600; font-size: 12px; display: grid; place-items: center; flex: none; }
+  .step-t { font-size: 14px; font-weight: 600; }
+  .step-d { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .step-b { padding: 4px 18px 18px 54px; }
+  @media (max-width: 560px) { .step-b { padding-left: 18px; } .body { padding: 16px; } }
+  .lbl { font-size: 11px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: .3px; margin: 14px 0 6px; }
+  .lbl:first-child { margin-top: 0; }
+  .hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+  .hint b { color: var(--ink-2); }
+  .warn { font-size: 11.5px; color: #9a3412; background: var(--orange-soft); border-radius: 8px; padding: 8px 10px; margin-top: 10px; line-height: 1.45; }
+
+  /* type cards */
+  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .type { border: 1.5px solid var(--border); border-radius: 10px; padding: 10px; text-align: left; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+  .type:hover { border-color: #b9c8f5; }
+  .type.on { border-color: var(--blue); background: var(--blue-soft); }
+  .type .ill { height: 46px; border-radius: 6px; background: var(--bg); display: grid; place-items: center; }
+  .type.on .ill { background: #fff; }
+  .type .tt { font-weight: 600; font-size: 13px; }
+  .type .td { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .type-explain { margin-top: 12px; background: var(--bg); border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.55; color: var(--ink-2); }
+  .tpl-toggle { margin-top: 14px; width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px dashed #b9c8f5; border-radius: 10px; background: #f7f9ff; color: var(--navy-2); font-weight: 600; font-size: 12.5px; text-align: left; }
+  .tpl-toggle:hover { background: var(--blue-soft); border-color: var(--blue); }
+  .tpl-toggle[aria-expanded="true"] { border-style: solid; border-color: var(--blue); background: var(--blue-soft); border-radius: 10px 10px 0 0; }
+  .tpl-count { background: #fff; border: 1px solid #cbd9ff; border-radius: 999px; padding: 0 7px; font-size: 11px; color: var(--blue); }
+  .tpl-caret { margin-left: auto; transition: transform .15s; }
+  .tpl-toggle[aria-expanded="true"] .tpl-caret { transform: rotate(180deg); }
+  .tpl-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  #templates { border: 1px solid var(--blue); border-top: 0; border-radius: 0 0 10px 10px; padding: 10px 12px 12px; }
+  .tpl { border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-size: 11.5px; background: #fff; display: inline-flex; gap: 6px; align-items: center; }
+  .tpl:hover { border-color: var(--blue); color: var(--blue); }
+  .tag { font-size: 9.5px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; }
+  .tag.kpi { background: var(--amber-soft); color: #92400e; }
+  .tag.summary { background: var(--blue-soft); color: var(--blue); }
+  .tag.report { background: var(--green-soft); color: #15803d; }
+
+  /* segmented */
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border); }
+  .seg button { padding: 5px 10px; border-radius: 6px; font-size: 12px; color: var(--ink-2); font-weight: 500; }
+  .seg button.on { background: #fff; color: var(--navy-1); box-shadow: 0 1px 2px rgba(15,23,42,.12); font-weight: 600; }
+  .seg button:disabled { color: var(--muted-2); cursor: not-allowed; }
+  .seg.sm button { padding: 3px 8px; font-size: 11.5px; }
+  .seg.sm button.on.agg { background: var(--blue); color: #fff; }
+  .seg.sm button.on.bkt { background: var(--violet); color: #fff; }
+
+  .dates { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .inp { height: 32px; border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; background: #fff; min-width: 0; }
+  .inp:focus, .ms-btn:focus { outline: 2px solid #bcd0ff; outline-offset: 0; border-color: var(--blue); }
+  select.inp { padding-right: 6px; }
+
+  /* multi select */
+  .fgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .fgrid { grid-template-columns: 1fr; } .types { grid-template-columns: 1fr; } }
+  .ms { position: relative; min-width: 0; }
+  .ms-btn { width: 100%; height: 32px; border: 1px solid var(--border); border-radius: 8px; padding: 0 8px 0 10px; background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; }
+  .ms-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms-txt.ph { color: var(--muted); }
+  .ms-pop { position: absolute; z-index: 30; top: 36px; left: 0; min-width: 100%; width: max-content; max-width: 300px; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 30px rgba(15,23,42,.14); padding: 8px; }
+  .ms-q { width: 100%; height: 30px; border: 1px solid var(--border); border-radius: 6px; padding: 0 8px; }
+  .ms-act { display: flex; justify-content: space-between; margin: 6px 2px; }
+  .ms-act button { font-size: 11px; color: var(--blue); font-weight: 600; }
+  .ms-list { max-height: 220px; overflow: auto; }
+  .ms-list label { display: flex; gap: 8px; align-items: center; padding: 5px 6px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+  .ms-list label:hover { background: var(--bg); }
+  .ms-list .grp { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; padding: 6px 6px 2px; font-weight: 600; }
+  .ms-empty { color: var(--muted); padding: 6px; font-size: 12px; }
+
+  .cond { display: grid; grid-template-columns: 1.1fr .8fr 1.4fr 28px; gap: 6px; margin-top: 8px; align-items: center; }
+  .x-btn { width: 28px; height: 28px; border-radius: 6px; color: var(--muted); display: grid; place-items: center; }
+  .x-btn:hover { background: var(--red-soft); color: var(--red); }
+  .link-btn { color: var(--blue); font-weight: 600; font-size: 12px; margin-top: 10px; display: inline-flex; gap: 4px; align-items: center; }
+
+  /* grouping */
+  .gexplain { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .gx { border-radius: 8px; padding: 8px 10px; font-size: 11.5px; line-height: 1.45; }
+  .gx b { display: block; font-size: 12px; margin-bottom: 2px; }
+  .gx.agg { background: var(--blue-soft); color: #1e3a8a; }
+  .gx.bkt { background: var(--violet-soft); color: #4c1d95; }
+  .dims { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .dim { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--border-soft); }
+  .dim:first-child { border-top: 0; }
+  .dim.agg { background: #f7f9ff; }
+  .dim.bkt { background: #faf7ff; }
+  .ord { width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: 700; display: grid; place-items: center; color: var(--muted-2); border: 1px dashed var(--border); }
+  .dim.agg .ord { background: var(--blue); color: #fff; border: 0; }
+  .dim.bkt .ord { background: var(--violet); color: #fff; border: 0; }
+  .dname { font-weight: 600; font-size: 12.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .dsub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .up { font-size: 11px; color: var(--blue); font-weight: 600; }
+  .gran { height: 24px; border: 1px solid var(--border); border-radius: 6px; font-size: 11px; padding: 0 4px; background: #fff; }
+  .chk { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 12px; cursor: pointer; }
+
+  /* metric pickers */
+  .mgroup { margin-top: 12px; }
+  .mgroup:first-child { margin-top: 0; }
+  .mgh { display: flex; justify-content: space-between; align-items: baseline; }
+  .mgh .lbl { margin: 0 0 6px; }
+  .mgh button { font-size: 11px; color: var(--blue); font-weight: 600; }
+  .mlist { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+  @media (max-width: 560px) { .mlist { grid-template-columns: 1fr; } }
+  .mitem { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; }
+  .mitem:hover { background: var(--bg); }
+  .mitem.on { background: var(--blue-soft); border-color: #cbd9ff; }
+  .mitem input { margin: 2px 0 0; accent-color: var(--blue); }
+  .mitem .ml { font-size: 12.5px; font-weight: 500; }
+  .mitem .md { font-size: 10.5px; color: var(--muted); line-height: 1.35; margin-top: 1px; }
+
+  /* side cards */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; min-width: 0; }
+  .card h2 { margin: 0; font-size: 14px; font-weight: 600; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .logic { font-size: 13.5px; line-height: 1.85; margin-top: 10px; color: var(--ink-2); }
+  .tok { display: inline; padding: 2px 7px; border-radius: 6px; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+  .tok.t { background: var(--amber-soft); color: #92400e; }
+  .tok.d { background: #eef2f7; color: var(--ink); }
+  .tok.f { background: var(--green-soft); color: #166534; }
+  .tok.g { background: var(--blue-soft); color: #1e40af; }
+  .tok.b { background: var(--violet-soft); color: #5b21b6; }
+  .tok.m { background: var(--orange-soft); color: #9a3412; white-space: normal; }
+
+  .btn { height: 32px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: #fff; color: var(--ink); white-space: nowrap; }
+  .btn:hover { border-color: #b9c8f5; }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover { background: #1d4ed8; }
+  .btn.navy { background: var(--navy-2); border-color: var(--navy-2); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .stale { font-size: 11px; color: #9a3412; background: var(--orange-soft); padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+
+  .preview { margin-top: 14px; min-height: 120px; }
+  .tbl-wrap { overflow: auto; max-height: 560px; border: 1px solid var(--border); border-radius: 10px; }
+  table.t { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 12px; }
+  table.t th { position: sticky; top: 0; background: #f7f9fc; text-align: left; font-weight: 600; color: var(--ink-2); padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 1; cursor: pointer; user-select: none; }
+  table.t thead tr:nth-child(2) th { top: 33px; }
+  table.t th.r, table.t td.r { text-align: right; }
+  table.t th.bh { text-align: center; background: var(--violet-soft); color: #5b21b6; border-left: 1px solid #e3d8fb; cursor: default; }
+  table.t th.bl, table.t td.bl { border-left: 1px solid var(--border); }
+  table.t th .s { color: var(--blue); }
+  table.t td { padding: 7px 10px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
+  table.t tbody tr:hover td { background: #fafbfe; }
+  table.t td.g { color: var(--ink); font-weight: 500; }
+  table.t td.g.rep { color: transparent; }
+  table.t tr.sub td { background: #f4f7ff; font-weight: 600; color: var(--navy-2); }
+  table.t tr.tot td { background: #eaf0ff; font-weight: 700; position: sticky; bottom: 0; border-top: 1px solid #cbd9ff; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .pill.Disbursed, .pill.Qualified { background: var(--green-soft); color: #15803d; }
+  .pill.Rejected, .pill.Disqualified { background: var(--red-soft); color: var(--red); }
+  .pill.In.process, .pill.Token { background: var(--blue-soft); color: var(--blue); }
+  .pill.Drop, .pill.Expired { background: #f1f5f9; color: var(--muted); }
+  .tfoot-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+  .pager { display: flex; gap: 6px; align-items: center; }
+
+  /* KPI preview */
+  .kpi-styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; align-items: stretch; }
+  .kstyle { text-align: left; display: flex; flex-direction: column; gap: 6px; }
+  .kstyle .sl { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .kstyle .sl span:first-child { color: var(--ink-2); text-transform: uppercase; letter-spacing: .4px; }
+  .kstyle.on .sl span:last-child { color: var(--blue); }
+  .kcard { flex: 1; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; background: #fff; }
+  .kstyle:hover .kcard { border-color: #b9c8f5; }
+  .kstyle.on .kcard { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+  .kcard .k-label, .pin .k-label { font-size: 11px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--ink-2); }
+  .kcard .k-value { font-size: 28px; font-weight: 700; margin-top: 8px; color: var(--navy-2); }
+  .k-cmp { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .kcard .k-sub, .pin .k-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .delta { font-weight: 600; }
+  .delta.up { color: var(--green); } .delta.down { color: var(--red); }
+  .spark { margin-top: 12px; }
+
+  .empty { text-align: center; padding: 40px 10px; color: var(--muted); }
+  .empty b { display: block; color: var(--ink-2); margin-bottom: 4px; font-size: 13px; }
+
+  .actions { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .actions .grp { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .actions .gl { font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; margin-right: 2px; }
+  .dd { position: relative; }
+  .dd-pop { position: absolute; bottom: 38px; left: 0; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 30px rgba(15,23,42,.14); padding: 6px; z-index: 20; min-width: 170px; }
+  .dd-pop button { display: block; width: 100%; text-align: left; padding: 7px 10px; border-radius: 6px; font-size: 12px; }
+  .dd-pop button:hover { background: var(--bg); }
+  .foot-note { font-size: 11px; color: var(--muted); margin-top: 10px; }
+
+  /* modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(11,27,79,.35); display: grid; place-items: center; z-index: 50; padding: 16px; }
+  .modal { background: #fff; border-radius: 14px; width: min(520px, 100%); max-height: 90vh; overflow: auto; box-shadow: 0 20px 60px rgba(15,23,42,.3); }
+  .modal-h { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border-soft); }
+  .modal-h h3 { margin: 0; font-size: 15px; }
+  .modal-b { padding: 16px 20px; }
+  .modal-b .inp { width: 100%; }
+  .modal-f { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lib-item { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border-soft); }
+  .lib-item:first-child { border-top: 0; }
+  .lib-item .n { font-weight: 600; display: flex; gap: 6px; align-items: center; }
+  .lib-item .s { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .msg-prev { background: #e7f7ee; border-radius: 10px; padding: 10px 12px; font-size: 12px; white-space: pre-wrap; line-height: 1.5; margin-top: 6px; }
+
+  /* name + explanation */
+  .ttl { flex: 1; min-width: 240px; }
+  .ttl-top { display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--muted); }
+  .title-in { width: 100%; border: 1px solid transparent; border-radius: 8px; font-size: 17px; font-weight: 600; padding: 4px 8px; margin: 4px 0 0 -8px; background: transparent; color: var(--ink); }
+  .title-in:hover { border-color: var(--border); background: #fff; }
+  .title-in:focus { border-color: var(--blue); outline: 2px solid #bcd0ff; background: #fff; }
+  .explain { margin-top: 12px; background: #f7f9fc; border: 1px solid var(--border-soft); border-left: 3px solid var(--blue); border-radius: 8px; padding: 10px 14px; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); }
+  .explain .eh { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--blue); margin-bottom: 4px; }
+  .explain b { color: var(--ink); }
+  details.cols { margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; }
+  details.cols summary { cursor: pointer; padding: 8px 12px; font-weight: 600; font-size: 12px; color: var(--ink-2); }
+  details.cols summary span { color: var(--muted); font-weight: 400; }
+  .col-list { padding: 4px 12px 12px; display: grid; gap: 6px; max-height: 280px; overflow: auto; }
+  .col-row { display: grid; grid-template-columns: minmax(160px, 230px) 1fr; gap: 10px; align-items: center; }
+  .col-row .inp { height: 28px; font-size: 12px; }
+  .col-def { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .col-def b { color: var(--ink-2); font-weight: 600; }
+  @media (max-width: 560px) { .col-row { grid-template-columns: 1fr; gap: 2px; } }
+  .dsec { padding: 8px 10px; background: var(--bg); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: var(--ink-2); display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--border-soft); }
+  .dsec:first-child { border-top: 0; }
+  .dsec button { font-size: 11px; color: var(--blue); text-transform: none; letter-spacing: 0; font-weight: 600; white-space: nowrap; }
+  .src { font-size: 10px; font-weight: 600; color: #0e7490; background: #e0f7fa; padding: 2px 6px; border-radius: 4px; text-transform: none; letter-spacing: 0; }
+
+  /* data sources: small tab on the right edge + slide-in drawer */
+  .src-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 40; background: var(--navy-2); color: #fff; border-radius: 10px 0 0 10px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: -2px 4px 14px rgba(11,27,79,.25); }
+  .src-tab:hover { background: var(--navy-1); }
+  .src-tab span.v { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11.5px; font-weight: 600; letter-spacing: .3px; }
+  .src-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted-2); }
+  .src-dot.on { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
+  .drawer-bg { position: fixed; inset: 0; background: rgba(11,27,79,.25); z-index: 45; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: #fff; z-index: 46; box-shadow: -10px 0 40px rgba(15,23,42,.2); display: flex; flex-direction: column; transform: translateX(100%); transition: transform .2s ease; }
+  .drawer.open { transform: none; }
+  .drawer-h { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border-soft); }
+  .drawer-h h3 { margin: 0; font-size: 15px; }
+  .drawer-b { padding: 16px 20px; overflow: auto; flex: 1; }
+  .using { border-radius: 10px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; }
+  .using.def { background: var(--bg); }
+  .using.up { background: var(--green-soft); color: #14532d; }
+  .using b { display: block; font-size: 13px; margin-bottom: 2px; }
+  .drop { display: block; margin-top: 14px; border: 2px dashed #b9c8f5; border-radius: 12px; padding: 22px 14px; text-align: center; background: #f7f9ff; cursor: pointer; }
+  .drop:hover, .drop.over { border-color: var(--blue); background: var(--blue-soft); }
+  .drop b { display: block; color: var(--navy-2); font-size: 13px; margin: 6px 0 2px; }
+  .drop span { font-size: 11.5px; color: var(--muted); }
+  .srcs { margin-top: 14px; display: grid; gap: 8px; }
+  .srcf { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; }
+  .srcf .ic { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; margin-top: 1px; background: var(--bg); color: var(--muted); }
+  .srcf.ok .ic { background: var(--green-soft); color: var(--green); }
+  .srcf .n { font-weight: 600; font-size: 12.5px; }
+  .srcf .d { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+  .srcf .st { font-size: 11px; margin-top: 4px; color: #15803d; font-weight: 600; }
+  .load-log { margin-top: 12px; font-size: 11.5px; line-height: 1.55; color: var(--ink-2); background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+  .load-log li { margin: 2px 0; }
+  .load-log ul { margin: 4px 0 0; padding-left: 18px; }
+  .drawer-f { padding: 12px 20px 16px; border-top: 1px solid var(--border-soft); display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+  .privacy { font-size: 11px; color: var(--muted); }
+
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--navy-1); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: .2s; z-index: 60; max-width: 90vw; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <a class="brand" href="#" aria-label="Query System Automised home">
+    <span class="crumb"><b>Query System Automised</b></span>
+  </a>
+  <div class="user"><div class="avatar">RM</div></div>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="greeting">Query System Automised</div>
+    <h1>Build a KPI, a summary or a detailed report</h1>
+  </div>
+  <div class="controls">
+    <button class="ctl-btn" id="libBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      My saved <span class="badge" id="libCount">0</span>
+    </button>
+    <button class="ctl-btn" id="resetBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      Start over
+    </button>
+  </div>
+</section>
+
+<main class="body">
+  <section class="pins" id="pins" hidden>
+    <div class="pins-head">Pinned to dashboard — live from your saved KPIs &amp; summaries</div>
+    <div class="pins-row" id="pinsRow"></div>
+  </section>
+
+  <div class="layout">
+    <!-- ================= BUILDER ================= -->
+    <div class="builder">
+      <section class="step" id="stType">
+        <div class="step-h"><div class="step-n">1</div><div><div class="step-t">What do you want to build?</div><div class="step-d">The type decides the shape of the output. Everything else (dates, filters) works the same for all three.</div></div></div>
+        <div class="step-b">
+          <div class="types" id="types"></div>
+          <button class="tpl-toggle" id="tplToggle" aria-expanded="false" aria-controls="templates">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Or start from a template</span><span class="tpl-count" id="tplCount"></span><span class="tpl-caret">▾</span>
+          </button>
+          <div class="tpl-row" id="templates" hidden></div>
+        </div>
+      </section>
+
+      <section class="step" id="stDate">
+        <div class="step-h"><div class="step-n">2</div><div><div class="step-t">Date range</div><div class="step-d">Pick a rolling period (best for scheduled reports — it moves forward each run) or fixed custom dates.</div></div></div>
+        <div class="step-b">
+          <div class="seg" id="quick"></div>
+          <div class="dates">
+            <input type="date" class="inp" id="dFrom" aria-label="From date"> <span style="color:var(--muted)">to</span> <input type="date" class="inp" id="dTo" aria-label="To date">
+          </div>
+          <div class="lbl">Which date should fall in this range?</div>
+          <div class="seg" id="basis">
+            <button data-v="created">Lead created date</button>
+            <button data-v="disb">Disbursal date</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" id="stFilter">
+        <div class="step-h"><div class="step-n">3</div><div><div class="step-t">Filters — who is included</div><div class="step-d">Leave a box empty to include everyone. State and branch lists narrow down to the partners you pick.</div></div></div>
+        <div class="step-b">
+          <div class="fgrid">
+            <div><div class="lbl">Partner</div><div id="fPartner"></div></div>
+            <div><div class="lbl">State</div><div id="fState"></div></div>
+            <div><div class="lbl">Branch</div><div id="fBranch"></div></div>
+          </div>
+          <div class="lbl" style="margin-top:16px">More conditions</div>
+          <div class="hint" style="margin-top:0">Narrow by product, agent, disposition, amount… All conditions must be true (AND).</div>
+          <div id="conds"></div>
+          <button class="link-btn" id="addCond">+ Add condition</button>
+        </div>
+      </section>
+
+      <section class="step" id="stGroup">
+        <div class="step-h"><div class="step-n">4</div><div><div class="step-t">Group — how rows &amp; columns are formed</div><div class="step-d">Choose what each row of the summary represents. Fields you <b>Aggregate</b> nest in the order you pick them.</div></div></div>
+        <div class="step-b">
+          <div class="gexplain">
+            <div class="gx agg"><b>Aggregate → rows</b>One row per value, numbers added up. Partner then Branch gives one row per branch, inside its partner.</div>
+            <div class="gx bkt"><b>Bucket → columns</b>Splits every value into one column set per value. Bucket by Product gives MFL | PFL | Total side by side.</div>
+          </div>
+          <div class="dims" id="dims"></div>
+          <label class="chk"><input type="checkbox" id="subtotals"> Show subtotal rows for each group</label>
+          <div id="groupWarn"></div>
+        </div>
+      </section>
+
+      <section class="step" id="stOut">
+        <div class="step-h"><div class="step-n">5</div><div><div class="step-t" id="outTitle"></div><div class="step-d" id="outDesc"></div></div></div>
+        <div class="step-b" id="outBody"></div>
+      </section>
+    </div>
+
+    <!-- ================= SIDE ================= -->
+    <div class="side">
+      <section class="card">
+        <h2>Your query, in plain English</h2>
+        <div class="logic" id="logic"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="ttl">
+            <div class="ttl-top"><span class="tag" id="pvType"></span><span>Name shown on screen, in downloads &amp; on the dashboard — click to rename</span></div>
+            <input id="rTitle" class="title-in" aria-label="Name of this KPI or report">
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <span class="stale" id="stale" hidden>Settings changed</span>
+            <label class="toggle"><input type="checkbox" id="auto" checked> Auto-refresh</label>
+            <button class="btn primary" id="genBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              Generate preview
+            </button>
+          </div>
+        </div>
+        <details class="cols" id="colsBox"><summary>Column names &amp; what each number means <span>— rename any column here</span></summary><div class="col-list" id="colsList"></div></details>
+        <div class="preview" id="preview"></div>
+      </section>
+
+      <section class="card">
+        <div class="actions">
+          <div class="grp">
+            <span class="gl">Share</span>
+            <div class="dd">
+              <button class="btn" id="dlBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Download ▾</button>
+              <div class="dd-pop" id="dlPop" hidden>
+                <button data-dl="csv">CSV (.csv)</button>
+                <button data-dl="xls">Excel (.xls)</button>
+                <button data-dl="jpg" id="dlJpg">Image (.jpg)</button>
+              </div>
+            </div>
+            <button class="btn" id="mailBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email</button>
+            <button class="btn" id="waBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp</button>
+          </div>
+          <div class="grp">
+            <span class="gl">Save</span>
+            <button class="btn navy" data-save="report">Save as custom report</button>
+            <button class="btn" data-save="kpi" id="saveKpi">Save as KPI</button>
+            <button class="btn" data-save="summary" id="saveSum">Save as Summary</button>
+          </div>
+        </div>
+        <div class="foot-note" id="saveNote"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<button class="src-tab" id="srcTab" aria-label="Data sources" aria-expanded="false">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+  <span class="v">Sources</span>
+  <span class="src-dot" id="srcDot"></span>
+</button>
+<div class="drawer-bg" id="drawerBg" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Data sources" aria-hidden="true">
+  <div class="drawer-h"><h3>Data sources</h3><button class="x-btn" id="drawerClose" aria-label="Close">✕</button></div>
+  <div class="drawer-b">
+    <div class="using" id="usingBox"></div>
+    <label class="drop" id="drop">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <b>Drop files here or click to upload</b>
+      <span>.zip, .xlsx or .xls — you can pick several at once</span>
+      <input type="file" id="fileIn" multiple accept=".zip,.xlsx,.xls,.csv" hidden>
+    </label>
+    <div class="lbl" style="margin-top:16px">Expected sources</div>
+    <div class="srcs" id="srcList"></div>
+    <div class="load-log" id="loadLog" hidden></div>
+  </div>
+  <div class="drawer-f">
+    <span class="privacy">Files are read in this browser only — nothing is sent anywhere.</span>
+    <button class="btn" id="useDefault">Use default data</button>
+  </div>
+</aside>
+
+<div id="modalRoot"></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   1. Dummy data — same shape as CreditX_All_Partner_Reports zip
+   ===================================================================== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const pd = (s) => { const [a, b, c] = s.split("-").map(Number); return new Date(a, b - 1, c); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmtD = (s) => pd(s).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" });
+const fmtN = (n) => Math.round(n).toLocaleString("en-IN");
+const fmtAmt = (n) => "₹" + fmtN(n);
+const shortAmt = (n) => n >= 1e7 ? "₹" + (n / 1e7).toFixed(2) + " Cr" : n >= 1e5 ? "₹" + (n / 1e5).toFixed(2) + " L" : "₹" + fmtN(n);
+const fmtPct = (x) => (isFinite(x) ? (x * 100).toFixed(1) + "%" : "–");
+
+function mulberry(seed) { return function () { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const R = mulberry(20260901);
+const pick = (a) => a[Math.floor(R() * a.length)];
+const wpick = (pairs) => { let s = 0; for (const p of pairs) s += p[1]; let x = R() * s; for (const [v, w] of pairs) { if ((x -= w) < 0) return v; } return pairs[pairs.length - 1][0]; };
+const digits = (n) => { let s = ""; for (let i = 0; i < n; i++) s += Math.floor(R() * 10); return s; };
+const letters = (n) => { const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"; let s = ""; for (let i = 0; i < n; i++) s += A[Math.floor(R() * A.length)]; return s; };
+const poisson = (l) => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= R(); } while (p > L); return k - 1; };
+
+let TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
+let YDAY = addDays(TODAY, -1);
+let START = addDays(TODAY, -150);
+
+const PL = { MFL: "Muthoot (MFL)", PFL: "Poonawala (PFL)" };
+const ORG = [
+  { p: "Arriba",    w: 1.3, mfl: 1.0,  code: () => String(300 + Math.floor(R() * 300)), st: { Telangana: ["Medak", "Sangareddi", "Siddipet"] } },
+  { p: "Origo",     w: 1.1, mfl: 0.45, code: () => "OFL1" + digits(4), st: { Karnataka: ["Bidar", "Gulbarga", "Humnabad", "Raichur", "Yadgir"] } },
+  { p: "Sahabhagi", w: 0.6, mfl: 0.8,  code: () => pick(["GUF", "SS0"]) + digits(3), st: { Odisha: ["Bhadrakh", "Ganjam", "Jajpur", "Kendraparha"] } },
+  { p: "Samparna",  w: 0.8, mfl: 1.0,  code: () => "SPN00" + digits(2), st: { Odisha: ["Khordha", "Puri"] } },
+  { p: "Sarala",    w: 0.7, mfl: 0.9,  code: () => "SRL" + digits(3), st: { Maharashtra: ["Thane", "Kalyan"], "West Bengal": ["Farakka"] } },
+  { p: "Solis",     w: 0.9, mfl: 1.0,  code: () => digits(4), st: { Assam: ["Deocharai", "Dispur"], "West Bengal": ["Krishnanagar-1"] } },
+];
+const FIRST = ["Ramesh","Suresh","Anil","Sunita","Lakshmi","Prakash","Kavita","Raju","Manjula","Srinivas","Deepak","Asha","Mahesh","Rekha","Ganesh","Pooja","Vijay","Anita","Kiran","Sarita","Ravi","Meena","Nagaraju","Bhavani","Sanjay","Geeta","Arjun","Fatima","Imran","Shabana","Bikash","Pranab","Rina","Debasis","Sujata","Mohan","Priya","Santosh","Uma","Harish"];
+const LAST = ["Reddy","Rao","Goud","Patil","Kumar","Naik","Sahoo","Das","Mohanty","Jena","Pradhan","Shaikh","Pawar","Jadhav","Baruah","Kalita","Bora","Sarkar","Mondal","Ghosh","Yadav","Biradar","Kulkarni","Nayak","Behera","Ali","Khan","Gowda","Swamy","Hegde"];
+const pname = () => pick(FIRST) + " " + pick(LAST);
+const mob = () => pick(["6", "7", "8", "9"]) + digits(9);
+
+const AGENTS = [];
+for (const o of ORG) for (const [state, branches] of Object.entries(o.st)) for (const b of branches) {
+  const n = 2 + Math.floor(R() * 3);
+  for (let i = 0; i < n; i++) { const code = o.code(); AGENTS.push({ partner: o.p, state, branch: b, name: pname().toUpperCase() + " (" + code + ")", code, contact: mob(), prod: 0.25 + R() * 1.1, mfl: o.mfl, w: o.w }); }
+}
+
+const MFL_PROC = ["Offer generated", "VKYC", "VPD", "DOC_REVIEW", "FRESH_LOAN", "Qualified, no offer"];
+const PFL_PROC = ["User Qualified", "Bank Added", "Sanction", "Sign Agreement"];
+const AMTS = [50000, 75000, 85000, 100000, 100000, 125000, 150000, 200000, 200000, 250000, 300000];
+/* Customer profile — same columns as the CreditX application data in
+   poonawala_forwarded_leads_joined.xlsx & Muthoot_matched_lead_forwarded_report.xlsx,
+   with weights taken from those files' real distributions. */
+const EDU_W = [["Below 10th", 6], ["10th Pass", 28], ["12th Pass", 43], ["Graduate", 20], ["Post Graduate", 3]];
+const INC_W = [[20000, 2], [25000, 6], [30000, 8], [35000, 11], [40000, 25], [45000, 16], [50000, 56], [55000, 4], [60000, 43], [65000, 8], [70000, 10], [75000, 9], [80000, 20], [90000, 3], [100000, 8], [120000, 4], [150000, 11], [180000, 2], [200000, 7], [250000, 3]];
+const OCC_W = [["Kirana / General Store", 87], ["Other Retail Trading", 23], ["Bakery / Restaurant / Sweet shop / Dhaba", 23], ["Clothing / Textile Shop", 17], ["Metal Fabrication / Welding", 12], ["Printing / Photocopy Services", 12], ["Other Wholesale Trading", 11], ["Garment / Clothing", 10], ["Other Manufacturing Activity", 10], ["Tent House / Decorators", 8], ["Food Processing Unit", 8], ["Lodging / Guest House / Hotel", 7], ["Electrical / Hardware Store", 6], ["Mobile & Electronics Shop", 6], ["Other Service Activity", 6], ["Furniture / Carpentry Unit", 4], ["Fish / Chicken / Meat", 4], ["Auto Parts Wholesale", 4], ["Medical / Pharmacy Store", 3], ["Fruits & Vegetable Retail", 3], ["Jewellery", 3]];
+const PURPOSE_W = [["Business Expansion", 204], ["Working Capital", 60], ["Asset Purchase", 10], ["Others", 5], ["Personal", 1]];
+const CASTE_W = [["General", 131], ["OBC", 111], ["SC", 25], ["ST", 12]];
+const REQ_W = [[50000, 5], [100000, 23], [150000, 31], [200000, 92], [250000, 19], [300000, 33], [400000, 20], [450000, 22], [500000, 19]];
+const EXP_W = [[1, 1], [2, 4], [3, 39], [4, 21], [5, 32], [6, 55], [7, 8], [8, 24], [10, 51], [12, 12], [15, 15], [16, 3], [20, 9], [27, 1]];
+const WORK_W = [[0, 11], [1, 66], [2, 121], [3, 42], [4, 15], [5, 5], [10, 2], [12, 5], [18, 5], [24, 5]];
+const TENURE_W = [[24, 133], [36, 128], [12, 10], [30, 8], [18, 1]];
+const DISTRICT = { Medak: "Medak", Sangareddi: "Sangareddi", Siddipet: "Siddipet", Bidar: "Bidar", Gulbarga: "Gulbarga", Humnabad: "Bidar", Raichur: "Raichur", Yadgir: "Yadgir", Bhadrakh: "Bhadrak", Ganjam: "Ganjam", Jajpur: "Jajpur", Kendraparha: "Kendrapara", Khordha: "Khordha", Puri: "Puri", Thane: "Thane", Kalyan: "Thane", Farakka: "Murshidabad", Deocharai: "Darrang", Dispur: "Kamrup Metropolitan", "Krishnanagar-1": "Nadia" };
+const PIN = { Telangana: "50", Karnataka: "58", Odisha: "75", Maharashtra: "42", "West Bengal": "74", Assam: "78" };
+const gauss = () => (R() + R() + R() + R() - 2) * 1.73;
+function makeProfile(a, cust) {
+  const edu = R() < .01 ? "" : wpick(EDU_W);
+  const eduF = edu === "Graduate" || edu === "Post Graduate" ? 1.25 : edu === "Below 10th" ? .8 : 1;
+  const income = R() < .02 ? null : Math.round((wpick(INC_W) * eduF) / 1000) * 1000;
+  const score = R() < .06 ? null : Math.round(Math.min(890, Math.max(560, 732 + gauss() * 52)));
+  const age = Math.round(Math.min(62, Math.max(21, 36 + gauss() * 9)));
+  const boost = (score == null ? .7 : score >= 750 ? 1.4 : score >= 700 ? 1.1 : score >= 650 ? .8 : .45) *
+                (income == null ? .9 : income >= 75000 ? 1.2 : income < 30000 ? .75 : 1) * (eduF > 1 ? 1.15 : eduF < 1 ? .8 : 1);
+  return {
+    boost, education: edu, income, creditScore: score, age,
+    dob: iso(new Date(TODAY.getFullYear() - age, Math.floor(R() * 12), 1 + Math.floor(R() * 28))),
+    email: cust.toLowerCase().replace(/[^a-z]/g, "") + digits(3) + "@example.com",
+    pan: "XXXXX" + digits(4) + "X", caste: wpick(CASTE_W), occupation: wpick(OCC_W), loanPurpose: wpick(PURPOSE_W),
+    yearsExp: wpick(EXP_W), workers: wpick(WORK_W), tenure: wpick(TENURE_W), reqAmt: wpick(REQ_W),
+    district: DISTRICT[a.branch] || a.branch, pincode: PIN[a.state] + digits(4),
+  };
+}
+
+let DATA = [];
+let seq = 100000;
+for (let d = new Date(START); d <= YDAY; d = addDays(d, 1)) {
+  const dow = d.getDay(), dayF = dow === 0 ? 0.12 : dow === 6 ? 0.7 : 1;
+  const age = Math.round((TODAY - d) / 864e5);
+  for (const a of AGENTS) {
+    const n = poisson(0.8 * a.prod * a.w * dayF);
+    for (let i = 0; i < n; i++) {
+      const product = R() < a.mfl ? "MFL" : "PFL";
+      const cust = pname().toUpperCase();
+      const pr = makeProfile(a, cust), boost = pr.boost; delete pr.boost;
+      let ld = age <= 3 ? wpick([["Token issued", .35], ["Qualified", .25 * boost], ["Disqualified", .33], ["Expired", .07]])
+                        : wpick([["Qualified", .31 * boost], ["Disqualified", .39], ["Expired", .26], ["Token issued", age < 10 ? .04 : 0]]);
+      if (product === "PFL" && ld === "Qualified" && R() < .45) ld = "Disqualified";
+      let ad, sub, loanAmt = 0, disbAmt = 0, disbDate = "";
+      if (ld === "Disqualified") { ad = "Rejected"; sub = "Disqualified"; }
+      else if (ld === "Expired") { ad = "Drop off"; sub = product === "MFL" ? "Unclassified" : "Drop Off"; }
+      else if (ld === "Token issued") { ad = "In process"; sub = product === "MFL" ? "Journey started" : "Bank Connect Session Initiated"; }
+      else {
+        loanAmt = Math.min(pr.reqAmt, pick(AMTS) * (product === "PFL" ? 1.5 : 1));
+        const pDisb = age > 15 ? .66 : age > 5 ? .48 : age > 1 ? .22 : 0;
+        if (R() < Math.min(.92, pDisb * Math.sqrt(boost))) {
+          ad = "Disbursed"; sub = product === "MFL" ? "DISBURSED" : "Disbursement"; disbAmt = loanAmt;
+          disbDate = iso(addDays(d, 1 + Math.floor(R() * Math.min(12, age - 1))));
+        } else { ad = "In process"; sub = pick(product === "MFL" ? MFL_PROC : PFL_PROC); }
+      }
+      const applied = ld !== "Expired" || R() < .3;
+      DATA.push({
+        leadId: "CX" + (seq++), created: iso(d), cust, ...pr,
+        custId: "LS_" + pick(["POIOUY", "NUSHZC"]) + "_" + letters(10), mobile: mob(),
+        matchType: wpick([["Name + Mobile", .5], ["Mobile Only", .23], ["Name Only", .03], ["Not matched", .24]]),
+        partner: a.partner, state: a.state, branch: a.branch, agent: a.name, agentCode: a.code, agentContact: a.contact,
+        product, productLabel: PL[product], leadDisp: ld, appDisp: ad, subStatus: sub,
+        appNo: applied ? (product === "MFL" ? (R() < .5 ? "MFLUNSE" + letters(4).toUpperCase() + "0000060" + digits(5) : "FBLS8" + digits(13)) : "1" + digits(8)) : "",
+        appDate: applied ? iso(addDays(d, R() < .7 ? 0 : 1)) : "", loanAmt, disbAmt, disbDate,
+      });
+    }
+  }
+}
+
+/* =====================================================================
+   2. Catalogue: dimensions, measures, fields, conditions
+   ===================================================================== */
+const LD = ["Qualified", "Disqualified", "Expired", "Token issued", "No lender data"];
+const AD = ["Disbursed", "In process", "Rejected", "Drop off", "No lender data"];
+const uniq = (arr) => [...new Set(arr)].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+const weekStart = (s) => { const d = pd(s); return iso(addDays(d, -((d.getDay() + 6) % 7))); };
+
+const DIMS = [
+  { k: "partner",  label: "Partner",  sub: "Arriba, Origo, Solis…", get: (r) => r.partner, bucket: true },
+  { k: "state",    label: "State",    sub: "Telangana, Karnataka, Odisha…", get: (r) => r.state, bucket: true },
+  { k: "branch",   label: "Branch",   sub: "Medak, Bidar, Khordha…", get: (r) => r.branch, bucket: true },
+  { k: "product",  label: "Product (Lender)", sub: "Muthoot (MFL) / Poonawala (PFL)", get: (r) => r.productLabel, bucket: true },
+  { k: "agent",    label: "Agent",    sub: "Field staff who created the lead", get: (r) => r.agent, bucket: false, why: "Too many agents to use as columns" },
+  { k: "customer", label: "Customer", sub: "One row per customer (very long)", get: (r) => r.cust + " · " + r.mobile, bucket: false, why: "Too many customers to use as columns" },
+  { k: "date",     label: "Date",     sub: "By day, week or month", get: (r, c) => dateKey(r, c), bucket: true },
+];
+DIMS.forEach((d) => (d.sec = "org"));
+
+/* Customer-profile dimensions (application data). Numbers are put into bands so they can be grouped. */
+const band = (edges, labels, none) => (x) => { if (x == null || x === "") return none; for (let i = 0; i < edges.length; i++) if (x < edges[i]) return labels[i]; return labels[labels.length - 1]; };
+const INC_B = ["< ₹25K", "₹25K – 50K", "₹50K – 75K", "₹75K – 1L", "₹1L – 2L", "₹2L +"];
+const SCORE_B = ["< 650", "650 – 699", "700 – 749", "750 – 799", "800 +"];
+const AGE_B = ["21 – 25", "26 – 35", "36 – 45", "46 – 55", "56 +"];
+const EXP_B = ["0 – 2 yrs", "3 – 5 yrs", "6 – 10 yrs", "11 + yrs"];
+const WORK_B = ["None", "1", "2", "3 – 5", "6 +"];
+const REQ_B = ["< ₹1L", "₹1L – 2L", "₹2L – 3L", "₹3L – 5L", "₹5L +"];
+const incBand = band([25000, 50000, 75000, 100000, 200000], INC_B, "Not given");
+const scoreBand = band([650, 700, 750, 800], SCORE_B, "No score (NTC)");
+const ageBand = band([26, 36, 46, 56], AGE_B, "Not given");
+const expBand = band([3, 6, 11], EXP_B, "Not given");
+const workBand = band([1, 2, 3, 6], WORK_B, "Not given");
+const reqBand = band([100000, 200000, 300000, 500000], REQ_B, "Not given");
+const PROFILE_DIMS = [
+  { k: "education",   label: "Education level", sub: "Below 10th → Post Graduate", get: (r) => r.education || "Not given", order: [...EDU_W.map((x) => x[0]), "Not given"], bucket: true },
+  { k: "incomeBand",  label: "Monthly income band", sub: "Declared monthly income", get: (r) => incBand(r.income), order: [...INC_B, "Not given"], bucket: true },
+  { k: "scoreBand",   label: "Credit score band", sub: "Bureau score; NTC = new to credit", get: (r) => scoreBand(r.creditScore), order: ["No score (NTC)", ...SCORE_B], bucket: true },
+  { k: "occupation",  label: "Occupation / business", sub: "Kirana, restaurant, tailoring…", get: (r) => r.occupation || "Not given", bucket: false, why: "Too many occupations to use as columns" },
+  { k: "loanPurpose", label: "Loan purpose", sub: "Business expansion, working capital…", get: (r) => r.loanPurpose || "Not given", bucket: true },
+  { k: "reqBand",     label: "Requested loan band", sub: "Amount asked for in the application", get: (r) => reqBand(r.reqAmt), order: REQ_B, bucket: true },
+  { k: "tenure",      label: "Loan tenure", sub: "12 – 36 months", get: (r) => (r.tenure ? r.tenure + " months" : "Not given"), order: ["12 months", "18 months", "24 months", "30 months", "36 months"], bucket: true },
+  { k: "ageBand",     label: "Age band", sub: "From date of birth", get: (r) => ageBand(r.age), order: AGE_B, bucket: true },
+  { k: "expBand",     label: "Years in business", sub: "Business vintage", get: (r) => expBand(r.yearsExp), order: EXP_B, bucket: true },
+  { k: "workBand",    label: "Full-time workers", sub: "Staff employed in the business", get: (r) => workBand(r.workers), order: WORK_B, bucket: true },
+  { k: "caste",       label: "Social category", sub: "General / OBC / SC / ST", get: (r) => r.caste || "Not given", order: CASTE_W.map((x) => x[0]), bucket: true },
+  { k: "district",    label: "District / city", sub: "Customer's address district", get: (r) => r.district || "Not given", bucket: false, why: "Too many districts to use as columns" },
+];
+PROFILE_DIMS.forEach((d) => (d.sec = "profile"));
+DIMS.push(...PROFILE_DIMS);
+const DIM = Object.fromEntries(DIMS.map((d) => [d.k, d]));
+const rankOf = (k, v) => { const o = DIM[k] && DIM[k].order; if (!o) return null; const i = o.indexOf(v); return i < 0 ? 999 : i; };
+const cmpOne = (k, a, b) => { const ra = rankOf(k, a); if (ra != null) return ra - rankOf(k, b); return String(a).localeCompare(String(b), undefined, { numeric: true }); };
+const cmpKeys = (ks, a, b) => { for (let i = 0; i < a.length; i++) { const x = cmpOne(ks[i], a[i], b[i]); if (x) return x; } return 0; };
+function dateKey(r, c) { const s = c.basis === "disb" ? r.disbDate : r.created; return c.dateGran === "month" ? s.slice(0, 7) : c.dateGran === "week" ? weekStart(s) : s; }
+function dimFmt(k, v, c) {
+  if (k !== "date") return v;
+  if (c.dateGran === "month") return pd(v + "-01").toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+  const t = pd(v).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+  return c.dateGran === "week" ? "Wk of " + t : t + " (" + pd(v).toLocaleDateString("en-GB", { weekday: "short" }) + ")";
+}
+
+const newAcc = () => ({ n: 0, mfl: 0, pfl: 0, ld: {}, ad: {}, amt: 0, agents: new Set(), incS: 0, incN: 0, csS: 0, csN: 0, reqS: 0, ageS: 0 });
+function accAdd(a, r) {
+  a.n++; r.product === "MFL" ? a.mfl++ : a.pfl++; a.ld[r.leadDisp] = (a.ld[r.leadDisp] || 0) + 1; a.ad[r.appDisp] = (a.ad[r.appDisp] || 0) + 1; a.amt += r.disbAmt || 0; a.agents.add(r.agentCode);
+  if (r.income != null) { a.incS += r.income; a.incN++; }
+  if (r.creditScore != null) { a.csS += r.creditScore; a.csN++; }
+  // uploaded files can have blanks, so every average keeps its own count
+  const sum = (s, n, x) => { if (x != null && x !== "" && isFinite(x)) { a[s] = (a[s] || 0) + +x; a[n] = (a[n] || 0) + 1; } };
+  sum("reqS", "reqN", r.reqAmt); sum("ageS", "ageN", r.age);
+  sum("expS", "expN", r.yearsExp); sum("workS", "workN", r.workers); sum("tenS", "tenN", r.tenure);
+  const cnt = (k, ok) => { if (ok) a[k] = (a[k] || 0) + 1; };
+  cnt("gradN", r.education === "Graduate" || r.education === "Post Graduate");
+  cnt("tenthN", r.education === "Below 10th" || r.education === "10th Pass");
+  cnt("cs750N", r.creditScore != null && r.creditScore >= 750);
+  cnt("cs650N", r.creditScore != null && r.creditScore < 650);
+  cnt("ntcN", r.creditScore == null);
+  cnt("inc75N", r.income != null && r.income >= 75000);
+  cnt("inc30N", r.income != null && r.income < 30000);
+  cnt("bizExpN", r.loanPurpose === "Business Expansion");
+  cnt("wcN", r.loanPurpose === "Working Capital");
+  cnt("kiranaN", r.occupation === "Kirana / General Store");
+  cnt("vin5N", r.yearsExp > 5);
+  cnt("youngN", r.age <= 30);
+  cnt("t36N", r.tenure === 36);
+  if (r.income != null) { a.incMin = Math.min(a.incMin ?? Infinity, r.income); a.incMax = Math.max(a.incMax ?? -Infinity, r.income); }
+  if (r.creditScore != null) { a.csMin = Math.min(a.csMin ?? Infinity, r.creditScore); a.csMax = Math.max(a.csMax ?? -Infinity, r.creditScore); }
+}
+
+const MEASURES = [
+  { k: "leads",  g: "Volume", label: "Leads created", def: "Every lead created in the system", f: "n", v: (a) => a.n },
+  { k: "fwdMFL", g: "Volume", label: "Forwarded to MFL", def: "Leads sent to Muthoot", f: "n", v: (a) => a.mfl },
+  { k: "fwdPFL", g: "Volume", label: "Forwarded to PFL", def: "Leads sent to Poonawala", f: "n", v: (a) => a.pfl },
+  { k: "agents", g: "Volume", label: "Active agents", def: "Agents with ≥1 lead", f: "n", v: (a) => a.agents.size },
+  ...LD.map((x) => ({ k: "ld:" + x, g: "Lead dispositions", label: x, def: { Qualified: "USER_QUALIFIED", Disqualified: "USER_DISQUALIFIED", Expired: "USER_EXPIRED", "Token issued": "USER_TOKEN_ISSUED — journey not finished", "No lender data": "Forwarded, but not yet found in the lender file" }[x], f: "n", more: x === "No lender data", v: (a) => a.ld[x] || 0 })),
+  ...AD.map((x) => ({ k: "ad:" + x, g: "Application dispositions", label: x === "Disbursed" ? "Disbursed (files)" : x, def: { Disbursed: "DISBURSED (MFL) / Disbursement (PFL)", "In process": "Offer, VKYC, VPD, sanction, sign agreement…", Rejected: "Disqualified by lender", "Drop off": "Unclassified / dropped off", "No lender data": "Forwarded, but not yet found in the lender file" }[x], f: "n", more: x === "No lender data", v: (a) => a.ad[x] || 0 })),
+  { k: "amt",    g: "Amount & ratios", label: "Disbursed amount", def: "Sum of disbursed loan amount", f: "amt", v: (a) => a.amt },
+  { k: "ticket", g: "Amount & ratios", label: "Avg ticket size", def: "Disbursed amount ÷ disbursed files", f: "amt", v: (a) => (a.ad.Disbursed ? a.amt / a.ad.Disbursed : 0) },
+  { k: "conv",   g: "Amount & ratios", label: "Lead → disbursal %", def: "Disbursed files ÷ leads created", f: "pct", v: (a) => (a.n ? (a.ad.Disbursed || 0) / a.n : NaN) },
+  { k: "qual",   g: "Amount & ratios", label: "Qualification %", def: "Qualified ÷ leads created", f: "pct", v: (a) => (a.n ? (a.ld.Qualified || 0) / a.n : NaN) },
+  { k: "rej",    g: "Amount & ratios", label: "Rejection %", def: "Rejected ÷ leads created", f: "pct", v: (a) => (a.n ? (a.ad.Rejected || 0) / a.n : NaN) },
+  { k: "avgInc", g: "Customer profile (averages)", label: "Avg monthly income", def: "Average declared monthly income (blanks ignored)", f: "amt", v: (a) => (a.incN ? a.incS / a.incN : NaN) },
+  { k: "avgCs",  g: "Customer profile (averages)", label: "Avg credit score", def: "Average bureau score (NTC customers ignored)", f: "n", v: (a) => (a.csN ? a.csS / a.csN : NaN) },
+  { k: "avgReq", g: "Customer profile (averages)", label: "Avg requested loan", def: "Average loan amount asked for in the application", f: "amt", v: (a) => (a.reqN ? a.reqS / a.reqN : NaN) },
+  { k: "avgAge", g: "Customer profile (averages)", label: "Avg age", def: "Average customer age in years", f: "n", v: (a) => (a.ageN ? a.ageS / a.ageN : NaN) },
+  // Extra profile values — hidden behind "Show more" in the pickers
+  ...[
+    ["avgExp", "Avg years in business", "Average business vintage in years", "dec", (a) => (a.expN ? a.expS / a.expN : NaN)],
+    ["avgWork", "Avg full-time workers", "Average staff employed in the business", "dec", (a) => (a.workN ? a.workS / a.workN : NaN)],
+    ["avgTen", "Avg loan tenure", "Average tenure asked for, in months", "dec", (a) => (a.tenN ? a.tenS / a.tenN : NaN)],
+    ["reqSum", "Total requested amount", "Sum of loan amounts asked for", "amt", (a) => a.reqS || 0],
+    ["minInc", "Lowest monthly income", "Smallest declared income in the group", "amt", (a) => (a.incN ? a.incMin : NaN)],
+    ["maxInc", "Highest monthly income", "Largest declared income in the group", "amt", (a) => (a.incN ? a.incMax : NaN)],
+    ["minCs", "Lowest credit score", "Smallest bureau score (NTC ignored)", "n", (a) => (a.csN ? a.csMin : NaN)],
+    ["maxCs", "Highest credit score", "Largest bureau score", "n", (a) => (a.csN ? a.csMax : NaN)],
+    ["pctGrad", "% Graduate & above", "Graduate or Post Graduate ÷ leads", "pct", (a) => (a.gradN || 0) / a.n],
+    ["pctTenth", "% 10th pass or below", "Below 10th or 10th Pass ÷ leads", "pct", (a) => (a.tenthN || 0) / a.n],
+    ["pctCs750", "% credit score 750+", "Score 750 or more ÷ leads", "pct", (a) => (a.cs750N || 0) / a.n],
+    ["pctCs650", "% credit score below 650", "Score under 650 ÷ leads", "pct", (a) => (a.cs650N || 0) / a.n],
+    ["pctNtc", "% new to credit", "No bureau score ÷ leads", "pct", (a) => (a.ntcN || 0) / a.n],
+    ["pctInc75", "% income ₹75K+", "Monthly income ₹75,000 or more ÷ leads", "pct", (a) => (a.inc75N || 0) / a.n],
+    ["pctInc30", "% income below ₹30K", "Monthly income under ₹30,000 ÷ leads", "pct", (a) => (a.inc30N || 0) / a.n],
+    ["pctBizExp", "% business expansion", "Loan purpose Business Expansion ÷ leads", "pct", (a) => (a.bizExpN || 0) / a.n],
+    ["pctWc", "% working capital", "Loan purpose Working Capital ÷ leads", "pct", (a) => (a.wcN || 0) / a.n],
+    ["pctKirana", "% kirana / general store", "Occupation Kirana / General Store ÷ leads", "pct", (a) => (a.kiranaN || 0) / a.n],
+    ["pctVin5", "% in business 5+ yrs", "More than 5 years in business ÷ leads", "pct", (a) => (a.vin5N || 0) / a.n],
+    ["pctYoung", "% aged 30 or under", "Customers aged 30 or less ÷ leads", "pct", (a) => (a.youngN || 0) / a.n],
+    ["pct36", "% 36-month tenure", "Asked for 36 months ÷ leads", "pct", (a) => (a.t36N || 0) / a.n],
+  ].map(([k, label, def, f, fn]) => ({ k, g: "Customer profile (averages)", label, def, f, more: true, v: (a) => (a.n ? fn(a) : NaN) })),
+];
+const MEAS = Object.fromEntries(MEASURES.map((m) => [m.k, m]));
+const fmtM = (m, x, short) => (!isFinite(x) ? "–" : m.f === "amt" ? (short ? shortAmt(x) : fmtAmt(x)) : m.f === "pct" ? fmtPct(x) : m.f === "dec" ? x.toFixed(1) : fmtN(x));
+
+const FIELDS = [
+  { k: "leadId", g: "Lead", label: "Lead ID / redirect ref" },
+  { k: "created", g: "Lead", label: "Lead created on", f: "date" },
+  { k: "leadDisp", g: "Lead", label: "Lead disposition", f: "pill" },
+  { k: "cust", g: "Customer", label: "Customer name" },
+  { k: "custId", g: "Customer", label: "Customer ID" },
+  { k: "mobile", g: "Customer", label: "Mobile number" },
+  { k: "matchType", g: "Customer", label: "Match type" },
+  { k: "partner", g: "Agent & branch", label: "Partner" },
+  { k: "state", g: "Agent & branch", label: "State" },
+  { k: "branch", g: "Agent & branch", label: "Branch" },
+  { k: "agent", g: "Agent & branch", label: "Agent name" },
+  { k: "agentCode", g: "Agent & branch", label: "Agent code" },
+  { k: "agentContact", g: "Agent & branch", label: "Agent contact" },
+  { k: "productLabel", g: "Application", label: "Lender / product" },
+  { k: "appNo", g: "Application", label: "Loan application no." },
+  { k: "appDate", g: "Application", label: "Application created", f: "date" },
+  { k: "appDisp", g: "Application", label: "Application disposition", f: "pill" },
+  { k: "subStatus", g: "Application", label: "Lender stage / sub-status" },
+  { k: "loanAmt", g: "Application", label: "Offer / sanction amount", f: "amt" },
+  { k: "disbAmt", g: "Application", label: "Disbursed amount", f: "amt" },
+  { k: "disbDate", g: "Application", label: "Disbursal date", f: "date" },
+  { k: "education", g: "Customer profile", label: "Education level" },
+  { k: "income", g: "Customer profile", label: "Monthly income", f: "amt" },
+  { k: "occupation", g: "Customer profile", label: "Occupation / business" },
+  { k: "yearsExp", g: "Customer profile", label: "Years in business" },
+  { k: "workers", g: "Customer profile", label: "Full-time workers" },
+  { k: "creditScore", g: "Customer profile", label: "Credit bureau score", f: "score" },
+  { k: "reqAmt", g: "Customer profile", label: "Requested loan amount", f: "amt" },
+  { k: "tenure", g: "Customer profile", label: "Loan tenure (months)" },
+  { k: "loanPurpose", g: "Customer profile", label: "Loan purpose" },
+  { k: "dob", g: "Customer profile", label: "Date of birth", f: "date" },
+  { k: "age", g: "Customer profile", label: "Age" },
+  { k: "caste", g: "Customer profile", label: "Social category" },
+  { k: "email", g: "Customer profile", label: "Customer email" },
+  { k: "pan", g: "Customer profile", label: "PAN (masked)" },
+  { k: "district", g: "Customer profile", label: "District / city" },
+  { k: "pincode", g: "Customer profile", label: "Pincode" },
+];
+const FIELD_SRC = { Lead: "Lead data", Customer: "Lead + lender match", "Agent & branch": "Agent master", Application: "Muthoot / Poonawala lender data", "Customer profile": "Application data — Poonawala & Muthoot forwarded-lead files" };
+const FLD = Object.fromEntries(FIELDS.map((f) => [f.k, f]));
+
+const CONDS = [
+  { k: "product", label: "Product (Lender)", get: (r) => r.productLabel, opts: () => Object.values(PL) },
+  { k: "agent", label: "Agent", get: (r) => r.agent, opts: () => uniq(baseScope().map((a) => a.name)) },
+  { k: "leadDisp", label: "Lead disposition", get: (r) => r.leadDisp, opts: () => LD },
+  { k: "appDisp", label: "Application disposition", get: (r) => r.appDisp, opts: () => AD },
+  { k: "subStatus", label: "Lender stage", get: (r) => r.subStatus, opts: () => uniq(DATA.map((r) => r.subStatus)) },
+  { k: "matchType", label: "Match type", get: (r) => r.matchType, opts: () => ["Name + Mobile", "Mobile Only", "Name Only", "Not matched"] },
+  { k: "loanAmt", label: "Offer amount (₹)", get: (r) => r.loanAmt, num: true },
+  { k: "disbAmt", label: "Disbursed amount (₹)", get: (r) => r.disbAmt, num: true },
+  ...["education", "incomeBand", "scoreBand", "occupation", "loanPurpose", "ageBand", "caste"].map((k) => ({ k: "p_" + k, label: DIM[k].label, get: DIM[k].get, opts: () => DIM[k].order || uniq(DATA.map(DIM[k].get)) })),
+  { k: "income", label: "Monthly income (₹)", get: (r) => (r.income == null ? -1 : r.income), num: true },
+  { k: "creditScore", label: "Credit score", get: (r) => (r.creditScore == null ? -1 : r.creditScore), num: true, plain: true },
+];
+const COND = Object.fromEntries(CONDS.map((c) => [c.k, c]));
+const OPS = { in: "is any of", nin: "is not any of", gte: "≥", lte: "≤" };
+
+// l14 / l28 are no longer offered as buttons but stay here so older saved reports still open
+const QUICK = [["yesterday", "Yesterday"], ["wtd", "Week-to-date"], ["l14", "Last fortnight", true], ["l28", "Last 4 weeks", true], ["mtd", "Month-to-date"], ["lm", "Last month"], ["l90", "Last 90 days"], ["custom", "Custom"]];
+function rangeFor(p) {
+  const t = TODAY, y = YDAY;
+  switch (p) {
+    case "yesterday": return [y, y];
+    case "wtd": return [addDays(t, -((t.getDay() + 6) % 7)), t];
+    case "l14": return [addDays(t, -14), y];
+    case "l28": return [addDays(t, -28), y];
+    case "mtd": return [new Date(t.getFullYear(), t.getMonth(), 1), t];
+    case "lm": return [new Date(t.getFullYear(), t.getMonth() - 1, 1), new Date(t.getFullYear(), t.getMonth(), 0)];
+    case "l90": return [addDays(t, -90), y];
+  }
+}
+function getRange(c) { if (c.range.pick !== "custom") { const [a, b] = rangeFor(c.range.pick); return [iso(a), iso(b)]; } return [c.range.from, c.range.to]; }
+
+/* =====================================================================
+   3. State
+   ===================================================================== */
+const clone = (o) => JSON.parse(JSON.stringify(o));
+function defaultCfg() {
+  return {
+    type: "summary", range: { pick: "lm", from: "", to: "" }, basis: "created",
+    partners: [], states: [], branches: [], conds: [],
+    groups: [{ k: "partner", mode: "agg" }], dateGran: "day", subtotals: true, sumSort: null,
+    measures: ["leads", "fwdMFL", "fwdPFL", "ad:Disbursed", "amt", "conv"],
+    kpi: { measure: "amt", compare: "prev", style: "full" },
+    fields: ["leadId", "created", "cust", "mobile", "partner", "branch", "agent", "productLabel", "leadDisp", "appDisp", "subStatus", "disbAmt"],
+    sort: { k: "created", dir: "desc" },
+    title: "", labels: {},
+  };
+}
+/* Display names: user renames win over defaults (key = "m:" measure, "f:" field, "d:" dimension) */
+const LBL = (kind, k) => (cfg.labels && cfg.labels[kind + ":" + k]) || (kind === "m" ? MEAS[k].label : kind === "f" ? FLD[k].label : DIM[k].label);
+const quickLabel = (c) => (QUICK.find((q) => q[0] === c.range.pick) || [0, "Custom dates"])[1];
+function autoTitle() {
+  if (cfg.type === "kpi") return LBL("m", cfg.kpi.measure) + " · " + quickLabel(cfg);
+  if (cfg.type === "summary") {
+    const agg = cfg.groups.filter((g) => g.mode === "agg").map((g) => LBL("d", g.k));
+    const bk = cfg.groups.find((g) => g.mode === "bucket");
+    const ms = cfg.measures.filter((k) => k !== "leads").slice(0, 2).map((k) => LBL("m", k));
+    return (ms.length ? ms.join(" & ") : "Leads") + (agg.length ? " by " + agg.join(" › ") : "") + (bk ? " × " + LBL("d", bk.k) : "") + " · " + quickLabel(cfg);
+  }
+  return "Lead list · " + quickLabel(cfg);
+}
+const titleOf = () => cfg.title.trim() || autoTitle();
+let cfg = defaultCfg();
+let page = 0;
+
+const TYPES = {
+  kpi: { label: "Single KPI", short: "One number", desc: "Answers <b>“how much / how many?”</b> — one number for the period, e.g. <i>MTD disbursed amount</i>. Compared with the previous period, with a daily trend and where it comes from. <b>Logic:</b> filter the leads → pick one metric → get one value.",
+    ill: '<svg width="70" height="36" viewBox="0 0 70 36"><rect x="1" y="1" width="68" height="34" rx="5" fill="#fff" stroke="#cbd5e1"/><rect x="8" y="8" width="22" height="4" rx="2" fill="#94a3b8"/><text x="8" y="28" font-size="13" font-weight="700" fill="#1b2c72" font-family="Inter,Arial">₹1.2Cr</text><path d="M48 26l5-6 4 3 7-9" fill="none" stroke="#16a34a" stroke-width="2"/></svg>' },
+  summary: { label: "Summary", short: "Rows × values", desc: "Answers <b>“how much, broken down by…?”</b> — e.g. <i>Agent Performance Summary</i>: one row per agent, columns = leads, rejected, disbursed. <b>Logic:</b> filter → group into rows (Aggregate) and optionally columns (Bucket) → calculate values for each group.",
+    ill: '<svg width="70" height="36" viewBox="0 0 70 36"><rect x="1" y="1" width="68" height="34" rx="5" fill="#fff" stroke="#cbd5e1"/><rect x="1" y="1" width="68" height="9" rx="5" fill="#e8efff"/><rect x="1" y="10" width="22" height="25" fill="#f1f5f9"/><g fill="#94a3b8"><rect x="28" y="15" width="10" height="3"/><rect x="43" y="15" width="10" height="3"/><rect x="57" y="15" width="8" height="3"/><rect x="28" y="22" width="10" height="3"/><rect x="43" y="22" width="10" height="3"/><rect x="57" y="22" width="8" height="3"/><rect x="28" y="29" width="10" height="3"/><rect x="43" y="29" width="10" height="3"/><rect x="57" y="29" width="8" height="3"/></g><g fill="#2563eb"><rect x="5" y="15" width="13" height="3"/><rect x="5" y="22" width="13" height="3"/><rect x="5" y="29" width="13" height="3"/></g></svg>' },
+  report: { label: "Detailed report", short: "One row per lead", desc: "Answers <b>“which ones exactly?”</b> — a list with one row per lead/customer, e.g. <i>Lead Enriched – Muthoot</i>. No adding up. <b>Logic:</b> filter → choose the columns to show → sort.",
+    ill: '<svg width="70" height="36" viewBox="0 0 70 36"><rect x="1" y="1" width="68" height="34" rx="5" fill="#fff" stroke="#cbd5e1"/><g fill="#94a3b8"><rect x="6" y="7" width="58" height="3" rx="1.5" fill="#16a34a"/><rect x="6" y="13" width="58" height="2.5" rx="1.2"/><rect x="6" y="18" width="58" height="2.5" rx="1.2"/><rect x="6" y="23" width="58" height="2.5" rx="1.2"/><rect x="6" y="28" width="58" height="2.5" rx="1.2"/></g></svg>' },
+};
+
+const TEMPLATES = [
+  { name: "MTD disbursement", type: "kpi", c: { range: { pick: "mtd" }, basis: "disb", kpi: { measure: "amt", compare: "prev" } } },
+  { name: "Conversion % last month", type: "kpi", c: { range: { pick: "lm" }, kpi: { measure: "conv", compare: "prev" } } },
+  { name: "Daily Partner Summary", type: "summary", c: { range: { pick: "mtd" }, groups: [{ k: "partner", mode: "agg" }, { k: "date", mode: "agg" }], dateGran: "day", measures: ["leads", "fwdMFL", "fwdPFL", "ad:Disbursed"] } },
+  { name: "Agent Performance Summary", type: "summary", c: { range: { pick: "lm" }, groups: [{ k: "partner", mode: "agg" }, { k: "branch", mode: "agg" }, { k: "agent", mode: "agg" }, { k: "product", mode: "bucket" }], measures: ["leads", "ad:Rejected", "ad:In process", "ad:Disbursed", "amt"] } },
+  { name: "State trend by month", type: "summary", c: { range: { pick: "l90" }, groups: [{ k: "state", mode: "agg" }, { k: "date", mode: "bucket" }], dateGran: "month", measures: ["leads", "ad:Disbursed"] } },
+  { name: "Lead dispositions by branch", type: "summary", c: { range: { pick: "lm" }, groups: [{ k: "partner", mode: "agg" }, { k: "branch", mode: "agg" }], measures: ["leads", "ld:Qualified", "ld:Disqualified", "ld:Expired", "ld:Token issued", "qual"] } },
+  { name: "Education vs disbursed files", type: "summary", c: { range: { pick: "l90" }, groups: [{ k: "education", mode: "agg" }], measures: ["leads", "ld:Qualified", "ad:Disbursed", "conv", "amt", "avgInc"] } },
+  { name: "Monthly income vs disbursal, by lender", type: "summary", c: { range: { pick: "l90" }, groups: [{ k: "incomeBand", mode: "agg" }, { k: "product", mode: "bucket" }], measures: ["leads", "ad:Disbursed", "conv"] } },
+  { name: "Credit score vs rejection", type: "summary", c: { range: { pick: "l90" }, groups: [{ k: "scoreBand", mode: "agg" }], measures: ["leads", "ad:Rejected", "rej", "ad:Disbursed", "conv"] } },
+  { name: "Disbursed customer profiles", type: "report", c: { range: { pick: "lm" }, conds: [{ f: "appDisp", op: "in", v: ["Disbursed"] }], fields: ["cust", "partner", "branch", "productLabel", "disbAmt", "disbDate", "education", "income", "occupation", "yearsExp", "creditScore", "reqAmt", "loanPurpose", "age"] } },
+  { name: "Lead Enriched – Muthoot", type: "report", c: { range: { pick: "lm" }, conds: [{ f: "product", op: "in", v: [PL.MFL] }], fields: ["cust", "custId", "mobile", "leadDisp", "appNo", "appDate", "subStatus", "disbAmt", "matchType", "partner", "agent", "agentCode", "agentContact", "branch"] } },
+  { name: "Mapped Customer – Poonawala", type: "report", c: { range: { pick: "lm" }, conds: [{ f: "product", op: "in", v: [PL.PFL] }], fields: ["cust", "leadId", "appNo", "partner", "appDisp", "subStatus", "loanAmt", "disbDate", "agent", "agentCode", "agentContact", "branch"] } },
+];
+
+/* =====================================================================
+   4. Engine
+   ===================================================================== */
+/* Partner → state → branch → agent lists come from whatever data is loaded (dummy or uploaded) */
+let ORG_TREE = [], AGENT_LIST = [];
+function indexData() {
+  const t = new Map(), ag = new Map();
+  for (const r of DATA) {
+    const k = r.partner + "|" + r.state + "|" + r.branch; if (!t.has(k)) t.set(k, { partner: r.partner, state: r.state, branch: r.branch });
+    if (r.agent && !ag.has(r.agent)) ag.set(r.agent, { name: r.agent, partner: r.partner, state: r.state, branch: r.branch });
+  }
+  ORG_TREE = [...t.values()]; AGENT_LIST = [...ag.values()];
+}
+const partnerOpts = () => uniq(ORG_TREE.map((x) => x.partner));
+const stateOpts = () => uniq(ORG_TREE.filter((x) => !cfg.partners.length || cfg.partners.includes(x.partner)).map((x) => x.state));
+const branchOpts = () => uniq(ORG_TREE.filter((x) => (!cfg.partners.length || cfg.partners.includes(x.partner)) && (!cfg.states.length || cfg.states.includes(x.state))).map((x) => x.branch));
+function baseScope() { return AGENT_LIST.filter((a) => (!cfg.partners.length || cfg.partners.includes(a.partner)) && (!cfg.states.length || cfg.states.includes(a.state)) && (!cfg.branches.length || cfg.branches.includes(a.branch))); }
+
+function condOk(r, c) {
+  const F = COND[c.f]; if (!F) return true;
+  const x = F.get(r);
+  if (c.op === "gte") return c.v === "" || c.v == null || x >= +c.v;
+  if (c.op === "lte") return c.v === "" || c.v == null || (x >= 0 && x <= +c.v);
+  if (!c.v || !c.v.length) return true;
+  return c.op === "nin" ? !c.v.includes(x) : c.v.includes(x);
+}
+function inScope(r, c) {
+  return (!c.partners.length || c.partners.includes(r.partner)) && (!c.states.length || c.states.includes(r.state)) &&
+         (!c.branches.length || c.branches.includes(r.branch)) && c.conds.every((k) => condOk(r, k));
+}
+function rowsFor(c, from, to) {
+  const dated = [], out = [];
+  for (const r of DATA) {
+    const d = c.basis === "disb" ? r.disbDate : r.created;
+    if (!d || d < from || d > to) continue;
+    dated.push(r);
+    if (inScope(r, c)) out.push(r);
+  }
+  return { dated, rows: out };
+}
+const cmpVals = (a, b) => { for (let i = 0; i < a.length; i++) { const x = String(a[i]).localeCompare(String(b[i]), undefined, { numeric: true }); if (x) return x; } return 0; };
+
+function buildSummary(c, rows) {
+  const agg = c.groups.filter((g) => g.mode === "agg").map((g) => g.k);
+  const bk = (c.groups.find((g) => g.mode === "bucket") || {}).k;
+  const ms = c.measures.filter((k) => MEAS[k]);
+  const node = () => ({ all: newAcc(), b: {} });
+  const put = (n, r, bv) => { accAdd(n.all, r); if (bk) { (n.b[bv] = n.b[bv] || newAcc()); accAdd(n.b[bv], r); } };
+  const leaves = new Map(), subs = new Map(), total = node(), bvals = new Set();
+  for (const r of rows) {
+    const vals = agg.map((k) => DIM[k].get(r, c));
+    const bv = bk ? DIM[bk].get(r, c) : null; if (bk) bvals.add(bv);
+    const key = vals.join("\u0001");
+    let L = leaves.get(key); if (!L) { L = node(); L.vals = vals; leaves.set(key, L); }
+    put(L, r, bv); put(total, r, bv);
+    for (let i = 1; i < agg.length; i++) { const sk = vals.slice(0, i).join("\u0001"); let S = subs.get(sk); if (!S) { S = node(); subs.set(sk, S); } put(S, r, bv); }
+  }
+  const buckets = [...bvals].sort((a, b) => cmpOne(bk, a, b));
+  const cols = [];
+  for (const b of buckets) for (const m of ms) cols.push({ b, m });
+  for (const m of ms) cols.push({ b: null, m });
+  const val = (n, col) => { const a = col.b == null ? n.all : n.b[col.b]; return a ? MEAS[col.m].v(a) : (MEAS[col.m].f === "pct" ? NaN : 0); };
+  let list = [...leaves.values()];
+  const ss = c.sumSort;
+  if (ss && ss.col != null && cols[ss.col]) { list.sort((x, y) => { const a = val(x, cols[ss.col]), b = val(y, cols[ss.col]); return ((isNaN(a) ? -1 : a) - (isNaN(b) ? -1 : b)) * (ss.dir === "asc" ? 1 : -1); }); }
+  else if (ss && ss.g != null) list.sort((x, y) => cmpKeys(agg, x.vals, y.vals) * (ss.dir === "desc" ? -1 : 1));
+  else list.sort((x, y) => cmpKeys(agg, x.vals, y.vals));
+  return { agg, bk, ms, buckets, cols, leaves: list, subs, total, val, groupSorted: !(ss && ss.col != null) };
+}
+
+/* =====================================================================
+   5. UI — multi-select component
+   ===================================================================== */
+const openMS = new Set();
+function MultiSelect(el, o) {
+  el.classList.add("ms");
+  el.innerHTML = `<button type="button" class="ms-btn"><span class="ms-txt"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="ms-pop" hidden><input class="ms-q" placeholder="Search…"><div class="ms-act"><button type="button" data-a="all">Select all</button><button type="button" data-a="none">Clear</button></div><div class="ms-list"></div></div>`;
+  const btn = el.querySelector(".ms-btn"), pop = el.querySelector(".ms-pop"), q = el.querySelector(".ms-q"), list = el.querySelector(".ms-list"), txt = el.querySelector(".ms-txt");
+  const api = {
+    refresh() {
+      const opts = o.options(), val = o.get().filter((v) => opts.includes(v));
+      txt.textContent = val.length ? (val.length <= 2 ? val.join(", ") : val.length + " selected") : o.placeholder;
+      txt.classList.toggle("ph", !val.length);
+      if (!pop.hidden) api.renderList();
+    },
+    renderList() {
+      const opts = o.options(), val = o.get(), s = q.value.trim().toLowerCase();
+      const shown = opts.filter((x) => x.toLowerCase().includes(s));
+      list.innerHTML = shown.length ? shown.map((x) => `<label><input type="checkbox" value="${esc(x)}" ${val.includes(x) ? "checked" : ""}> ${esc(x)}</label>`).join("") : '<div class="ms-empty">No matches</div>';
+    },
+    close() { pop.hidden = true; openMS.delete(api); },
+  };
+  btn.onclick = () => { const willOpen = pop.hidden; openMS.forEach((m) => m.close()); if (willOpen) { pop.hidden = false; openMS.add(api); q.value = ""; api.renderList(); q.focus(); } };
+  q.oninput = () => api.renderList();
+  list.onchange = (e) => { const v = e.target.value; let cur = o.get().slice(); cur = e.target.checked ? [...cur, v] : cur.filter((x) => x !== v); o.set(cur); api.refresh(); };
+  el.querySelector(".ms-act").onclick = (e) => { const a = e.target.dataset.a; if (!a) return; o.set(a === "all" ? o.options().filter((x) => x.toLowerCase().includes(q.value.trim().toLowerCase())) : []); api.refresh(); };
+  api.refresh();
+  return api;
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".ms")) openMS.forEach((m) => m.close());
+  if (!e.target.closest(".dd")) $("dlPop").hidden = true;
+});
+
+/* =====================================================================
+   6. UI — builder sections
+   ===================================================================== */
+function renderTypes() {
+  $("types").innerHTML = Object.entries(TYPES).map(([k, t]) => `<button class="type ${cfg.type === k ? "on" : ""}" data-t="${k}"><div class="ill">${t.ill}</div><div class="tt">${t.label}</div><div class="td">${t.short}</div></button>`).join("");
+  $("templates").innerHTML = TEMPLATES.map((t, i) => `<button class="tpl" data-i="${i}"><span class="tag ${t.type}">${t.type === "report" ? "Report" : t.type === "kpi" ? "KPI" : "Summary"}</span>${esc(t.name)}</button>`).join("");
+}
+$("tplCount").textContent = TEMPLATES.length;
+$("tplToggle").onclick = () => {
+  const open = $("templates").hidden;
+  $("templates").hidden = !open;
+  $("tplToggle").setAttribute("aria-expanded", String(open));
+};
+$("types").onclick = (e) => { const b = e.target.closest(".type"); if (!b) return; cfg.type = b.dataset.t; page = 0; renderAll(); };
+$("templates").onclick = (e) => {
+  const b = e.target.closest(".tpl"); if (!b) return;
+  const t = TEMPLATES[b.dataset.i];
+  cfg = Object.assign(defaultCfg(), clone(t.c), { type: t.type, title: t.name });
+  page = 0; renderAll(); toast("Loaded template “" + t.name + "” — change anything you like");
+};
+
+function renderDates() {
+  $("quick").innerHTML = QUICK.filter((q) => !q[2]).map(([k, l]) => `<button data-v="${k}" class="${cfg.range.pick === k ? "on" : ""}">${l}</button>`).join("");
+  const [f, t] = getRange(cfg);
+  $("dFrom").value = f; $("dTo").value = t;
+  [$("dFrom"), $("dTo")].forEach((i) => { i.min = iso(START); i.max = iso(TODAY); });
+  [...$("basis").children].forEach((b) => b.classList.toggle("on", b.dataset.v === cfg.basis));
+}
+$("quick").onclick = (e) => {
+  const v = e.target.dataset.v; if (!v) return;
+  if (v === "custom") { const [f, t] = getRange(cfg); cfg.range = { pick: "custom", from: f, to: t }; }
+  else cfg.range = { pick: v, from: "", to: "" };
+  renderDates(); changed();
+};
+["dFrom", "dTo"].forEach((id) => $(id).onchange = () => {
+  let f = $("dFrom").value, t = $("dTo").value; if (!f || !t) return;
+  if (f > t) [f, t] = [t, f];
+  cfg.range = { pick: "custom", from: f, to: t }; renderDates(); changed();
+});
+$("basis").onclick = (e) => { const v = e.target.dataset.v; if (!v) return; cfg.basis = v; renderDates(); changed(); };
+
+let msP, msS, msB;
+function initFilters() {
+  msP = MultiSelect($("fPartner"), { placeholder: "All partners", options: partnerOpts, get: () => cfg.partners, set: (v) => { cfg.partners = v; pruneFilters(); msS.refresh(); msB.refresh(); renderConds(); changed(); } });
+  msS = MultiSelect($("fState"), { placeholder: "All states", options: stateOpts, get: () => cfg.states, set: (v) => { cfg.states = v; pruneFilters(); msB.refresh(); renderConds(); changed(); } });
+  msB = MultiSelect($("fBranch"), { placeholder: "All branches", options: branchOpts, get: () => cfg.branches, set: (v) => { cfg.branches = v; renderConds(); changed(); } });
+}
+function pruneFilters() { const so = stateOpts(); cfg.states = cfg.states.filter((s) => so.includes(s)); const bo = branchOpts(); cfg.branches = cfg.branches.filter((b) => bo.includes(b)); }
+function renderFilters() { msP.refresh(); msS.refresh(); msB.refresh(); renderConds(); }
+
+function renderConds() {
+  const box = $("conds"); box.innerHTML = "";
+  cfg.conds.forEach((c, i) => {
+    const F = COND[c.f];
+    const row = document.createElement("div"); row.className = "cond";
+    const ops = F.num ? ["gte", "lte"] : ["in", "nin"];
+    const opt = (x) => `<option value="${x.k}" ${x.k === c.f ? "selected" : ""}>${x.label}</option>`;
+    const isProf = (x) => x.k.startsWith("p_") || x.k === "income" || x.k === "creditScore";
+    row.innerHTML = `<select class="inp" data-r="f"><optgroup label="Lead, agent & lender">${CONDS.filter((x) => !isProf(x)).map(opt).join("")}</optgroup><optgroup label="Customer profile (application data)">${CONDS.filter(isProf).map(opt).join("")}</optgroup></select>
+      <select class="inp" data-r="op">${ops.map((o) => `<option value="${o}" ${o === c.op ? "selected" : ""}>${OPS[o]}</option>`).join("")}</select>
+      ${F.num ? `<input class="inp" type="number" min="0" step="${F.plain ? 10 : 5000}" placeholder="e.g. ${F.plain ? 700 : 100000}" value="${esc(c.v)}" data-r="v">` : `<div data-r="ms"></div>`}
+      <button class="x-btn" title="Remove condition" aria-label="Remove condition">✕</button>`;
+    box.appendChild(row);
+    row.querySelector('[data-r="f"]').onchange = (e) => { const nf = COND[e.target.value]; cfg.conds[i] = { f: nf.k, op: nf.num ? "gte" : "in", v: nf.num ? "" : [] }; renderConds(); changed(); };
+    row.querySelector('[data-r="op"]').onchange = (e) => { c.op = e.target.value; changed(); };
+    row.querySelector(".x-btn").onclick = () => { cfg.conds.splice(i, 1); renderConds(); changed(); };
+    if (F.num) row.querySelector('[data-r="v"]').oninput = (e) => { c.v = e.target.value; changed(); };
+    else MultiSelect(row.querySelector('[data-r="ms"]'), { placeholder: "Pick values…", options: F.opts, get: () => c.v, set: (v) => { c.v = v; changed(); } });
+  });
+}
+$("addCond").onclick = () => { const used = cfg.conds.map((c) => c.f); const f = CONDS.find((x) => !used.includes(x.k)) || CONDS[0]; cfg.conds.push({ f: f.k, op: f.num ? "gte" : "in", v: f.num ? "" : [] }); renderConds(); changed(); };
+
+let showProfile = false;
+function renderGroups() {
+  const order = cfg.groups.filter((g) => g.mode === "agg").map((g) => g.k);
+  const profOn = cfg.groups.some((g) => DIM[g.k].sec === "profile");
+  if (profOn) showProfile = true;
+  const row = (d) => {
+    const g = cfg.groups.find((x) => x.k === d.k), mode = g ? g.mode : "off";
+    const idx = order.indexOf(d.k);
+    const badge = mode === "agg" ? idx + 1 : mode === "bucket" ? "B" : "";
+    return `<div class="dim ${mode === "agg" ? "agg" : mode === "bucket" ? "bkt" : ""}">
+      <div class="ord">${badge}</div>
+      <div><div class="dname">${d.label}${d.k === "date" ? ` <select class="gran" data-gran>${["day", "week", "month"].map((x) => `<option ${cfg.dateGran === x ? "selected" : ""}>${x}</option>`).join("")}</select>` : ""}${mode === "agg" && idx > 0 ? ` <button class="up" data-up="${d.k}" title="Move up one level (becomes an outer group)">↑ move up</button>` : ""}${mode === "agg" && idx >= 0 && idx < order.length - 1 ? ` <button class="up" data-down="${d.k}" title="Move down one level (becomes an inner group)">↓ move down</button>` : ""}</div><div class="dsub">${d.sub}</div></div>
+      <div class="seg sm" data-k="${d.k}">
+        <button data-m="off" class="${mode === "off" ? "on" : ""}">Off</button>
+        <button data-m="agg" class="agg ${mode === "agg" ? "on" : ""}">Aggregate</button>
+        <button data-m="bucket" class="bkt ${mode === "bucket" ? "on" : ""}" ${d.bucket ? "" : `disabled title="${d.why}"`}>Bucket</button>
+      </div></div>`;
+  };
+  $("dims").innerHTML = `<div class="dsec">Organisation &amp; time</div>` + DIMS.filter((d) => d.sec === "org").map(row).join("") +
+    `<div class="dsec"><span>Customer profile <span class="src">application data</span></span>${profOn ? "" : `<button data-prof>${showProfile ? "Hide ▴" : "Show " + PROFILE_DIMS.length + " fields ▾"}</button>`}</div>` +
+    (showProfile ? PROFILE_DIMS.map(row).join("") : `<div class="dim"><div></div><div class="dsub" style="grid-column:2/4">Education, monthly income, credit score, occupation, loan purpose, age… — e.g. Aggregate <b>Education level</b> + tick <b>Disbursed (files)</b> = disbursed files by education.</div></div>`);
+  $("subtotals").checked = cfg.subtotals;
+  const warn = [];
+  if (!order.length) warn.push("No Aggregate field: the summary will be a single “All” row. Pick at least one field to get one row per value.");
+  if (order.includes("customer")) warn.push("Grouping by <b>Customer</b> gives roughly one row per lead. If you want a list of customers, a <b>Detailed report</b> is usually clearer.");
+  if (order.length >= 2 && cfg.subtotals) warn.push(null);
+  $("groupWarn").innerHTML = warn.filter(Boolean).map((w) => `<div class="warn">${w}</div>`).join("");
+}
+$("dims").onclick = (e) => {
+  if (e.target.closest("[data-prof]")) { showProfile = !showProfile; renderGroups(); return; }
+  const mv = e.target.closest("[data-up],[data-down]");
+  if (mv) {
+    // swap the field with its neighbour in the Aggregate order (up = outer level, down = inner level)
+    const k = mv.dataset.up || mv.dataset.down, step = mv.dataset.up ? -1 : 1;
+    const aggs = cfg.groups.filter((g) => g.mode === "agg"), i = aggs.findIndex((g) => g.k === k), j = i + step;
+    if (i >= 0 && j >= 0 && j < aggs.length) { [aggs[i], aggs[j]] = [aggs[j], aggs[i]]; cfg.groups = [...aggs, ...cfg.groups.filter((g) => g.mode !== "agg")]; cfg.sumSort = null; renderGroups(); changed(); }
+    return;
+  }
+  const b = e.target.closest("button[data-m]"); if (!b || b.disabled) return;
+  const k = b.parentElement.dataset.k, m = b.dataset.m;
+  cfg.groups = cfg.groups.filter((g) => g.k !== k);
+  if (m === "bucket") { const prev = cfg.groups.find((g) => g.mode === "bucket"); if (prev) { cfg.groups = cfg.groups.filter((g) => g !== prev); toast("Only one Bucket field at a time — " + DIM[prev.k].label + " switched off"); } }
+  if (m !== "off") cfg.groups.push({ k, mode: m });
+  cfg.sumSort = null; renderGroups(); changed();
+};
+$("dims").onchange = (e) => { if (e.target.matches("[data-gran]")) { cfg.dateGran = e.target.value; changed(); } };
+$("subtotals").onchange = (e) => { cfg.subtotals = e.target.checked; changed(); };
+
+/* Measure picker shared by KPI (radio) and Summary (checkbox). Measures flagged `more` stay
+   hidden behind "Show more" unless the group is expanded or one of them is already picked. */
+const moreOpen = {};
+function measurePicker(multi) {
+  const picked = (k) => (multi ? cfg.measures.includes(k) : cfg.kpi.measure === k);
+  const item = (m) => `<label class="mitem ${picked(m.k) ? "on" : ""}"><input type="${multi ? "checkbox" : "radio"}" name="${multi ? "summ" : "kpim"}" value="${m.k}" ${picked(m.k) ? "checked" : ""}><div><div class="ml">${m.label}</div><div class="md">${m.def}</div></div></label>`;
+  return [...new Set(MEASURES.map((m) => m.g))].map((g) => {
+    const all = MEASURES.filter((m) => m.g === g), main = all.filter((m) => !m.more), extra = all.filter((m) => m.more);
+    const open = moreOpen[g] || extra.some((m) => picked(m.k));
+    const shown = open ? all : main;
+    const head = multi ? `<button data-all="${g}">${shown.every((m) => picked(m.k)) ? "Clear" : "Select all"}</button>` : "";
+    const toggle = extra.length ? `<button class="link-btn" data-more="${g}" style="margin-top:6px">${open ? "Show fewer ▴" : `Show ${extra.length} more ▾`}</button>` : "";
+    return `<div class="mgroup"><div class="mgh"><div class="lbl">${g}</div>${head}</div><div class="mlist">${shown.map(item).join("")}</div>${toggle}</div>`;
+  }).join("");
+}
+$("outBody").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-more]"); if (!b) return;
+  const g = b.dataset.more, extra = MEASURES.filter((m) => m.g === g && m.more);
+  const isOpen = moreOpen[g] || extra.some((m) => (cfg.type === "summary" ? cfg.measures.includes(m.k) : cfg.kpi.measure === m.k));
+  if (isOpen && extra.some((m) => (cfg.type === "summary" ? cfg.measures.includes(m.k) : cfg.kpi.measure === m.k))) { toast("Untick the extra values first to hide them"); return; }
+  moreOpen[g] = !isOpen; renderOut();
+});
+const additive = (m) => m.f !== "pct" && m.f !== "dec" && !/^(avg|min|max)/.test(m.k) && m.k !== "ticket";
+
+function renderOut() {
+  const t = cfg.type, body = $("outBody");
+  const groupsOf = (list) => [...new Set(list.map((x) => x.g))];
+  if (t === "kpi") {
+    $("outTitle").textContent = "Pick the one number";
+    $("outDesc").innerHTML = "A KPI is a single value. Pick the metric, then choose what to compare it with.";
+    body.innerHTML = measurePicker(false) +
+      `<div class="lbl" style="margin-top:16px">Compare with</div><div class="seg" id="cmp">${[["none", "Nothing"], ["prev", "Previous period"], ["lmsame", "Same days last month"]].map(([k, l]) => `<button data-v="${k}" class="${cfg.kpi.compare === k ? "on" : ""}">${l}</button>`).join("")}</div>
+      <div class="hint">“Previous period” is the same number of days just before your range — e.g. last 14 days vs the 14 days before that.</div>
+      <div class="lbl" style="margin-top:16px">Card style</div><div class="seg" id="kstyle">${KPI_STYLES.map(([k, l]) => `<button data-v="${k}" class="${(cfg.kpi.style || "full") === k ? "on" : ""}">${l}</button>`).join("")}</div>
+      <div class="hint">Full shows the trend, Compact drops it, Minimal shows only the number. The preview shows all three.</div>`;
+    body.querySelectorAll('input[name="kpim"]').forEach((i) => i.onchange = () => { cfg.kpi.measure = i.value; renderOut(); changed(); });
+    $("cmp").onclick = (e) => { const v = e.target.dataset.v; if (!v) return; cfg.kpi.compare = v; renderOut(); changed(); };
+    $("kstyle").onclick = (e) => { const v = e.target.dataset.v; if (!v) return; cfg.kpi.style = v; renderOut(); refresh(true); };
+  } else if (t === "summary") {
+    $("outTitle").textContent = "Values to calculate for each group";
+    $("outDesc").innerHTML = "The “value of aggregate”. Every group (row, and bucket column) gets these numbers. Disposition counts show what happened to the leads in that group.";
+    body.innerHTML = measurePicker(true) +
+      (cfg.measures.length ? "" : `<div class="warn">Pick at least one value.</div>`);
+    body.querySelectorAll("input[type=checkbox]").forEach((i) => i.onchange = () => { cfg.measures = MEASURES.map((m) => m.k).filter((k) => (k === i.value ? i.checked : cfg.measures.includes(k))); cfg.sumSort = null; renderOut(); changed(); });
+    body.querySelectorAll("[data-all]").forEach((b) => b.onclick = () => {
+      const g = b.dataset.all, open = moreOpen[g] || MEASURES.some((m) => m.g === g && m.more && cfg.measures.includes(m.k));
+      const ks = MEASURES.filter((m) => m.g === g && (!m.more || open)).map((m) => m.k);
+      const all = ks.every((k) => cfg.measures.includes(k));
+      cfg.measures = MEASURES.map((m) => m.k).filter((k) => (ks.includes(k) ? !all : cfg.measures.includes(k))); cfg.sumSort = null; renderOut(); changed();
+    });
+  } else {
+    $("outTitle").textContent = "Fields required — columns to show";
+    $("outDesc").innerHTML = "Each row is one lead. Tick the columns you want, in any combination. Columns appear in this order.";
+    body.innerHTML = groupsOf(FIELDS).map((g) => `<div class="mgroup"><div class="mgh"><div class="lbl">${g} <span class="src" title="Source">${FIELD_SRC[g]}</span></div><button data-all="${g}">${FIELDS.filter((f) => f.g === g).every((f) => cfg.fields.includes(f.k)) ? "Clear" : "Select all"}</button></div><div class="mlist">${FIELDS.filter((f) => f.g === g).map((f) => `<label class="mitem ${cfg.fields.includes(f.k) ? "on" : ""}"><input type="checkbox" value="${f.k}" ${cfg.fields.includes(f.k) ? "checked" : ""}><div><div class="ml">${f.label}</div></div></label>`).join("")}</div></div>`).join("") +
+      `<div class="lbl" style="margin-top:16px">Sort rows by</div><div style="display:flex;gap:8px"><select class="inp" id="sortK">${FIELDS.map((f) => `<option value="${f.k}" ${cfg.sort.k === f.k ? "selected" : ""}>${f.label}</option>`).join("")}</select><select class="inp" id="sortD"><option value="desc" ${cfg.sort.dir === "desc" ? "selected" : ""}>Newest / largest first</option><option value="asc" ${cfg.sort.dir === "asc" ? "selected" : ""}>Oldest / smallest first</option></select></div>` +
+      (cfg.fields.length ? "" : `<div class="warn">Pick at least one column.</div>`);
+    body.querySelectorAll("input[type=checkbox]").forEach((i) => i.onchange = () => { cfg.fields = FIELDS.map((f) => f.k).filter((k) => (k === i.value ? i.checked : cfg.fields.includes(k))); renderOut(); changed(); });
+    body.querySelectorAll("[data-all]").forEach((b) => b.onclick = () => { const ks = FIELDS.filter((f) => f.g === b.dataset.all).map((f) => f.k); const all = ks.every((k) => cfg.fields.includes(k)); cfg.fields = FIELDS.map((f) => f.k).filter((k) => (ks.includes(k) ? !all : cfg.fields.includes(k))); renderOut(); changed(); });
+    $("sortK").onchange = (e) => { cfg.sort.k = e.target.value; page = 0; changed(); };
+    $("sortD").onchange = (e) => { cfg.sort.dir = e.target.value; page = 0; changed(); };
+  }
+}
+
+function renderSteps() {
+  $("stGroup").hidden = cfg.type !== "summary";
+  let n = 1;
+  document.querySelectorAll(".builder .step").forEach((s) => { if (!s.hidden) s.querySelector(".step-n").textContent = n++; });
+  $("pvType").textContent = TYPES[cfg.type].label; $("pvType").className = "tag " + cfg.type;
+  $("saveKpi").disabled = cfg.type !== "kpi";
+  $("saveSum").disabled = cfg.type !== "summary";
+  $("saveKpi").title = cfg.type !== "kpi" ? "Switch the type to Single KPI to save it as a KPI tile" : "Pin this number to the dashboard";
+  $("saveSum").title = cfg.type !== "summary" ? "Switch the type to Summary to save it as a summary widget" : "Pin this table to the dashboard";
+  $("saveNote").innerHTML = "<b>Custom report</b> = scheduled &amp; mailed. <b>KPI</b> / <b>Summary</b> = pinned to the dashboard, recalculated live. Prototype: sending and scheduling are simulated.";
+}
+
+/* =====================================================================
+   7. Plain-English logic + pipeline
+   ===================================================================== */
+const tok = (cls, s) => `<span class="tok ${cls}">${s}</span>`;
+const listTxt = (a, max = 3) => a.length <= max ? a.join(", ") : a.slice(0, max).join(", ") + " +" + (a.length - max);
+function filterSentence(c) {
+  const parts = [];
+  if (c.partners.length) parts.push("partner is " + tok("f", esc(listTxt(c.partners))));
+  if (c.states.length) parts.push("state is " + tok("f", esc(listTxt(c.states))));
+  if (c.branches.length) parts.push("branch is " + tok("f", esc(listTxt(c.branches))));
+  for (const k of c.conds) {
+    const F = COND[k.f];
+    if (F.num) { if (k.v !== "" && k.v != null) parts.push(F.label.replace(" (₹)", "").toLowerCase() + " " + tok("f", OPS[k.op] + " " + (F.plain ? fmtN(+k.v) : fmtAmt(+k.v)))); }
+    else if (k.v && k.v.length) parts.push(F.label.toLowerCase() + " " + (k.op === "nin" ? "is not " : "is ") + tok("f", esc(listTxt(k.v, 2))));
+  }
+  return parts.length ? " where " + parts.join(" and ") : " for " + tok("f", "all partners, states &amp; branches");
+}
+function renderLogic(st) {
+  const c = cfg, [f, t] = getRange(c);
+  const when = (c.basis === "disb" ? "leads " + tok("d", "disbursed") : "leads " + tok("d", "created")) + " from " + tok("d", fmtD(f)) + " to " + tok("d", fmtD(t)) +
+    (c.range.pick !== "custom" ? ` <span style="color:var(--muted);font-size:12px">(${QUICK.find((q) => q[0] === c.range.pick)[1].toLowerCase()}, rolls forward)</span>` : "");
+  let s;
+  if (c.type === "kpi") {
+    const m = MEAS[c.kpi.measure];
+    s = `Show ${tok("t", "one number")}: ${tok("m", esc(LBL("m", m.k)))} for ${when}${filterSentence(c)}` +
+      (c.kpi.compare === "none" ? "." : `, compared with ${tok("d", c.kpi.compare === "prev" ? "the previous period" : "the same days last month")}.`);
+  } else if (c.type === "summary") {
+    const agg = c.groups.filter((g) => g.mode === "agg").map((g) => LBL("d", g.k) + (g.k === "date" ? " (" + c.dateGran + ")" : ""));
+    const bk = c.groups.find((g) => g.mode === "bucket");
+    s = `Show a ${tok("t", "summary table")} with ${agg.length ? "one row per " + tok("g", esc(agg.join(" › "))) : tok("g", "a single total row")}` +
+      (bk ? `, columns split by ${tok("b", LBL("d", bk.k) + (bk.k === "date" ? " (" + c.dateGran + ")" : ""))}` : "") +
+      `, calculating ${c.measures.length ? tok("m", esc(c.measures.map((k) => LBL("m", k)).join(", "))) : tok("m", "— pick values —")} for ${when}${filterSentence(c)}.`;
+  } else {
+    s = `Show a ${tok("t", "detailed list")} — one row per lead — with columns ${c.fields.length ? tok("m", esc(c.fields.map((k) => LBL("f", k)).join(", "))) : tok("m", "— pick columns —")} for ${when}${filterSentence(c)}, sorted by ${tok("d", LBL("f", c.sort.k) + (c.sort.dir === "desc" ? " ↓" : " ↑"))}.`;
+  }
+  $("logic").innerHTML = s;
+
+}
+
+/* =====================================================================
+   8. Preview renderers
+   ===================================================================== */
+let lastState = null;
+function compute() {
+  const [f, t] = getRange(cfg);
+  const { dated, rows } = rowsFor(cfg, f, t);
+  const st = { from: f, to: t, dated, rows };
+  if (cfg.type === "summary" && cfg.measures.length) st.summary = buildSummary(cfg, rows);
+  return st;
+}
+
+function renderPreview(st) {
+  const box = $("preview");
+  if (cfg.type === "kpi") return renderKPI(box, st);
+  if (cfg.type === "summary") return renderSummary(box, st);
+  return renderReport(box, st);
+}
+const emptyBox = (t, s) => `<div class="empty"><b>${t}</b>${s}</div>`;
+
+function prevRange(f, t, mode, pickKey) {
+  if (mode === "prev" && pickKey === "lm") { const d = pd(f); return [iso(new Date(d.getFullYear(), d.getMonth() - 1, 1)), iso(new Date(d.getFullYear(), d.getMonth(), 0))]; }
+  if (mode === "prev") { const len = Math.round((pd(t) - pd(f)) / 864e5) + 1; return [iso(addDays(pd(f), -len)), iso(addDays(pd(f), -1))]; }
+  const sh = (s) => { const d = pd(s), x = new Date(d.getFullYear(), d.getMonth() - 1, 1); x.setDate(Math.min(d.getDate(), new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); return iso(x); };
+  return [sh(f), sh(t)];
+}
+function kpiValue(c, f, t) { const a = newAcc(); for (const r of rowsFor(c, f, t).rows) accAdd(a, r); return MEAS[c.kpi.measure].v(a); }
+
+/* KPI card — one calculation, three looks:
+   full = number + comparison + trend · compact = number + comparison · minimal = number only */
+const KPI_STYLES = [["full", "Full", "Number, comparison & trend"], ["compact", "Compact", "Number & comparison"], ["minimal", "Minimal", "Number only"]];
+function kpiCardData(c, from, to, rows) {
+  const m = MEAS[c.kpi.measure], a = newAcc(); rows.forEach((r) => accAdd(a, r));
+  const v = m.v(a);
+  let cmp = null;
+  if (c.kpi.compare !== "none") {
+    const [pf, pt] = prevRange(from, to, c.kpi.compare, c.range.pick), pv = kpiValue(c, pf, pt);
+    let delta = "", up = true;
+    if (m.f === "pct") { const pp = (v - pv) * 100; if (isFinite(pp)) { delta = Math.abs(pp).toFixed(1) + " pts"; up = pp >= 0; } }
+    else if (pv) { const ch = (v - pv) / pv; delta = Math.abs(ch * 100).toFixed(1) + "%"; up = ch >= 0; }
+    cmp = { pv, delta, up, label: c.kpi.compare === "prev" ? "previous period" : "same days last month" };
+  }
+  const weekly = Math.round((pd(to) - pd(from)) / 864e5) + 1 > 62, bins = new Map();
+  for (let d = pd(from); d <= pd(to); d = addDays(d, 1)) { const k = weekly ? weekStart(iso(d)) : iso(d); if (!bins.has(k)) bins.set(k, newAcc()); }
+  for (const r of rows) { const s = c.basis === "disb" ? r.disbDate : r.created; const k = weekly ? weekStart(s) : s; if (bins.has(k)) accAdd(bins.get(k), r); }
+  const series = [...bins.values()].map((acc) => { const x = m.v(acc); return isFinite(x) ? x : 0; });
+  return { m, v, cmp, series, weekly, from, to };
+}
+function kpiCardHTML(d, style, label) {
+  const period = `${fmtD(d.from)} – ${fmtD(d.to)}`;
+  let h = `<div class="k-label">${esc(label)}</div><div class="k-value num">${fmtM(d.m, d.v, true)}</div>`;
+  if (style !== "minimal" && d.cmp) {
+    h += `<div class="k-cmp">${d.cmp.delta ? `<span class="delta ${d.cmp.up ? "up" : "down"}">${d.cmp.up ? "▲" : "▼"} ${d.cmp.delta}</span> ` : ""}<span>vs ${fmtM(d.m, d.cmp.pv, true)} · ${d.cmp.label}</span></div>`;
+  }
+  if (style === "full" && d.series.length) {
+    const W = 280, H = 48, s = d.series, max = Math.max(...s, 1e-9);
+    const x = (i) => (s.length < 2 ? W / 2 : (i * W) / (s.length - 1)), y = (v) => H - 3 - (v / max) * (H - 8);
+    const path = s.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+    h += `<svg class="spark" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path} L ${W} ${H} L 0 ${H} Z" fill="#e8efff"/><path d="${path}" fill="none" stroke="#2563eb" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+    h += `<div class="k-sub">${d.weekly ? "Weekly" : "Daily"} trend · ${period}</div>`;
+  } else h += `<div class="k-sub">${period}</div>`;
+  return h;
+}
+function renderKPI(box, st) {
+  const d = kpiCardData(cfg, st.from, st.to, st.rows), cur = cfg.kpi.style || "full", label = LBL("m", d.m.k);
+  box.innerHTML = `<div class="kpi-styles" role="radiogroup" aria-label="KPI card style">${KPI_STYLES.map(([k, name, sub]) =>
+    `<button class="kstyle ${cur === k ? "on" : ""}" data-style="${k}" role="radio" aria-checked="${cur === k}">
+      <div class="sl"><span>${name}</span><span>${cur === k ? "✓ Selected" : sub}</span></div>
+      <div class="kcard">${kpiCardHTML(d, k, label)}</div></button>`).join("")}</div>
+    <div class="hint">Click a card to choose the style used when you save this KPI to the dashboard.</div>`;
+  box.querySelectorAll("[data-style]").forEach((b) => b.onclick = () => { cfg.kpi.style = b.dataset.style; renderOut(); refresh(true); });
+}
+
+function renderSummary(box, st) {
+  if (!cfg.measures.length) { box.innerHTML = emptyBox("No values picked", "Choose at least one value in the last step."); return; }
+  const S = st.summary;
+  if (!st.rows.length) { box.innerHTML = emptyBox("No leads match", "Widen the date range or remove a filter."); return; }
+  const { agg, bk, ms, buckets, cols, leaves, subs, total, val } = S;
+  const LIMIT = 400;
+  const gCols = agg.length ? agg : ["_all"];
+  const gLabel = (k) => (k === "_all" ? "Group" : esc(LBL("d", k)));
+  const srt = cfg.sumSort || {};
+  const arrow = (on, dir) => (on ? ` <span class="s">${dir === "asc" ? "▲" : "▼"}</span>` : "");
+  const twoRow = !!bk;
+  let h = "<thead><tr>";
+  gCols.forEach((k, i) => { h += `<th ${twoRow ? 'rowspan="2"' : ""} data-g="${i}">${gLabel(k)}${arrow(srt.g === i, srt.dir)}</th>`; });
+  if (twoRow) {
+    buckets.forEach((b) => (h += `<th class="bh" colspan="${ms.length}">${esc(dimFmt(bk, b, cfg))}</th>`));
+    h += `<th class="bh" colspan="${ms.length}" style="background:#eef2f7;color:var(--ink)">Total</th></tr><tr>`;
+  }
+  cols.forEach((c, i) => { h += `<th class="r ${twoRow && i % ms.length === 0 ? "bl" : ""}" data-c="${i}" title="${esc(MEAS[c.m].def)}">${esc(LBL("m", c.m))}${arrow(srt.col === i, srt.dir)}</th>`; });
+  h += "</tr></thead><tbody>";
+  const cells = (n) => cols.map((c, i) => `<td class="r num ${twoRow && i % ms.length === 0 ? "bl" : ""}">${fmtM(MEAS[c.m], val(n, c))}</td>`).join("");
+  const showSubs = cfg.subtotals && S.groupSorted && agg.length > 1;
+  let prev = null, out = 0;
+  const emitSubs = (vals, fromLvl) => { let s = ""; for (let l = agg.length - 2; l >= fromLvl; l--) { const n = subs.get(vals.slice(0, l + 1).join("\u0001")); s += `<tr class="sub">${gCols.map((k, i) => `<td>${i === l ? "Total " + esc(dimFmt(k, vals[l], cfg)) : ""}</td>`).join("")}${cells(n)}</tr>`; } return s; };
+  for (const L of leaves) {
+    if (out >= LIMIT) break;
+    let d = 0; if (prev) { while (d < agg.length && prev[d] === L.vals[d]) d++; }
+    if (showSubs && prev && d < agg.length - 1) h += emitSubs(prev, d);
+    h += "<tr>" + (agg.length ? L.vals.map((v, i) => `<td class="g ${S.groupSorted && prev && i < d ? "rep" : ""}">${esc(dimFmt(agg[i], v, cfg))}</td>`).join("") : `<td class="g">All</td>`) + cells(L) + "</tr>";
+    prev = L.vals; out++;
+  }
+  if (showSubs && prev && out === leaves.length) h += emitSubs(prev, 0);
+  h += `<tr class="tot">${gCols.map((k, i) => `<td>${i === 0 ? "Grand total" : ""}</td>`).join("")}${cells(total)}</tr></tbody>`;
+  box.innerHTML = `<div class="tbl-wrap"><table class="t">${h}</table></div>
+    <div class="tfoot-bar"><span>${fmtN(leaves.length)} rows${leaves.length > LIMIT ? ` · showing first ${LIMIT} — download for all` : ""} · ${fmtN(st.rows.length)} leads · click a header to sort</span>${S.groupSorted ? "" : `<button class="link-btn" style="margin:0" id="resetSort">Reset to group order</button>`}</div>`;
+  box.querySelectorAll("th[data-c]").forEach((th) => th.onclick = () => { const i = +th.dataset.c; cfg.sumSort = { col: i, dir: srt.col === i && srt.dir === "desc" ? "asc" : "desc" }; refresh(true); });
+  box.querySelectorAll("th[data-g]").forEach((th) => th.onclick = () => { const i = +th.dataset.g; cfg.sumSort = { g: i, dir: srt.g === i && srt.dir === "asc" ? "desc" : "asc" }; refresh(true); });
+  const rs = $("resetSort"); if (rs) rs.onclick = () => { cfg.sumSort = null; refresh(true); };
+}
+
+function fieldCell(f, r) {
+  const v = r[f.k];
+  if (f.f === "score") return v == null ? '<span style="color:var(--muted)">No score (NTC)</span>' : v;
+  if (f.f === "date") return v ? fmtD(v) : "";
+  if (f.f === "amt") return v ? fmtAmt(v) : "";
+  if (f.f === "pill") return `<span class="pill ${esc(v)}">${esc(v)}</span>`;
+  return esc(v);
+}
+function sortedRows(st) {
+  const k = cfg.sort.k, dir = cfg.sort.dir === "desc" ? -1 : 1;
+  return st.rows.slice().sort((a, b) => { const x = a[k], y = b[k]; if (x === y) return 0; if (x === "" || x == null) return 1; if (y === "" || y == null) return -1; return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * dir; });
+}
+function renderReport(box, st) {
+  if (!cfg.fields.length) { box.innerHTML = emptyBox("No columns picked", "Tick at least one field in the last step."); return; }
+  if (!st.rows.length) { box.innerHTML = emptyBox("No leads match", "Widen the date range or remove a filter."); return; }
+  const rows = sortedRows(st), PS = 25, pages = Math.ceil(rows.length / PS);
+  page = Math.min(page, pages - 1);
+  const fs = cfg.fields.map((k) => FLD[k]);
+  const h = `<thead><tr>${fs.map((f) => `<th class="${f.f === "amt" ? "r" : ""}" data-k="${f.k}">${esc(LBL("f", f.k))}${cfg.sort.k === f.k ? ` <span class="s">${cfg.sort.dir === "asc" ? "▲" : "▼"}</span>` : ""}</th>`).join("")}</tr></thead><tbody>` +
+    rows.slice(page * PS, page * PS + PS).map((r) => `<tr>${fs.map((f) => `<td class="${f.f === "amt" ? "r num" : ""}">${fieldCell(f, r)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  box.innerHTML = `<div class="tbl-wrap"><table class="t">${h}</table></div>
+    <div class="tfoot-bar"><span>${fmtN(rows.length)} leads · ${fs.length} columns · rows ${fmtN(page * PS + 1)}–${fmtN(Math.min(rows.length, page * PS + PS))}</span>
+    <div class="pager"><button class="btn" id="pgPrev" ${page ? "" : "disabled"}>‹ Prev</button><span>Page ${page + 1} of ${pages}</span><button class="btn" id="pgNext" ${page < pages - 1 ? "" : "disabled"}>Next ›</button></div></div>`;
+  $("pgPrev").onclick = () => { page--; refresh(true); };
+  $("pgNext").onclick = () => { page++; refresh(true); };
+  box.querySelectorAll("th[data-k]").forEach((th) => th.onclick = () => { const k = th.dataset.k; cfg.sort = { k, dir: cfg.sort.k === k && cfg.sort.dir === "desc" ? "asc" : "desc" }; page = 0; renderOut(); refresh(true); });
+}
+
+/* =====================================================================
+   8b. "What this shows" explanation + column names
+   ===================================================================== */
+const lc = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+function scopeText(c) {
+  const p = [c.partners.length ? listTxt(c.partners) : "all partners"];
+  if (c.states.length) p.push(listTxt(c.states));
+  if (c.branches.length) p.push(listTxt(c.branches));
+  const n = c.conds.filter((k) => (COND[k.f].num ? k.v !== "" && k.v != null : k.v && k.v.length)).length;
+  return esc(p.join(" · ")) + (n ? ` + ${n} more condition${n > 1 ? "s" : ""}` : "");
+}
+let lastExplainText = "";
+function renderExplain(st) {
+  const per = `${fmtD(st.from)} – ${fmtD(st.to)}`, basisTxt = cfg.basis === "disb" ? "disbursed" : "created";
+  const scope = `<b>${fmtN(st.rows.length)}</b> leads ${basisTxt} from <b>${fmtD(st.from)}</b> to <b>${fmtD(st.to)}</b> (${scopeText(cfg)})`;
+  let h;
+  if (!st.rows.length) h = `No leads ${basisTxt} from <b>${fmtD(st.from)}</b> to <b>${fmtD(st.to)}</b> match these filters, so there is nothing to show yet. Try a longer date range or remove a filter.`;
+  else if (cfg.type === "kpi") {
+    const m = MEAS[cfg.kpi.measure], a = newAcc(); st.rows.forEach((r) => accAdd(a, r));
+    const v = m.v(a), name = esc(LBL("m", m.k));
+    h = `<b>${fmtM(m, v, true)}</b> is the <b>${name}</b> (${esc(lc(m.def))}) for the ${scope}.`;
+    if (cfg.kpi.compare !== "none") {
+      const [pf, pt] = prevRange(st.from, st.to, cfg.kpi.compare, cfg.range.pick), pv = kpiValue(cfg, pf, pt);
+      const ch = m.f === "pct" ? `${Math.abs((v - pv) * 100).toFixed(1)} percentage points ${v >= pv ? "higher" : "lower"}` : pv ? `${Math.abs(((v - pv) / pv) * 100).toFixed(1)}% ${v >= pv ? "higher" : "lower"}` : "not comparable (it was zero)";
+      h += ` In ${fmtD(pf)} – ${fmtD(pt)} (${cfg.kpi.compare === "prev" ? "the previous period" : "the same days last month"}) it was <b>${fmtM(m, pv, true)}</b>, so it is <b>${ch}</b>.`;
+    }
+  } else if (cfg.type === "summary") {
+    const S = st.summary;
+    if (!S) h = "Pick at least one value to calculate.";
+    else {
+      const L = (k) => `<b>${esc(LBL("d", k))}</b>`;
+      h = S.agg.length ? `Each <b>row</b> is one ${L(S.agg[S.agg.length - 1])}${S.agg.length > 1 ? `, shown inside its ${S.agg.slice(0, -1).reverse().map(L).join(" inside ")}` : ""} — <b>${fmtN(S.leaves.length)}</b> rows.` : `There is one row: <b>all</b> matching leads together.`;
+      h += ` Numbers in a row count only that row's leads, out of ${scope}.`;
+      if (S.bk) h += ` Columns are split by ${L(S.bk)}: one block per value (${esc(S.buckets.slice(0, 4).map((b) => dimFmt(S.bk, b, cfg)).join(", "))}${S.buckets.length > 4 ? "…" : ""}) plus a <b>Total</b> block.`;
+      h += ` <b>Grand total</b> = all ${fmtN(st.rows.length)} leads together${cfg.subtotals && S.agg.length > 1 && S.groupSorted ? "; <b>Total …</b> rows add up each group" : ""}.`;
+      if (S.ms.some((k) => !additive(MEAS[k]))) h += " Percentages and averages are worked out again for every row and total — they are not added up.";
+      const mk = ["ad:Disbursed", "conv", "amt"].find((k) => S.ms.includes(k)) || S.ms.find((k) => k !== "leads" && k !== "agents") || S.ms[0], m = MEAS[mk], col = S.cols.find((c) => c.b == null && c.m === mk);
+      const cand = S.leaves.filter((x) => x.all.n >= (additive(m) ? 1 : 5)).map((x) => ({ x, v: S.val(x, col) })).filter((o) => isFinite(o.v)).sort((a, b) => b.v - a.v);
+      if (S.agg.length && cand.length > 1) {
+        const nm = (o) => esc(o.x.vals.map((v, i) => dimFmt(S.agg[i], v, cfg)).join(" › "));
+        h += ` Highest <i>${esc(LBL("m", mk))}</i>: <b>${nm(cand[0])}</b> (${fmtM(m, cand[0].v)}); lowest: <b>${nm(cand[cand.length - 1])}</b> (${fmtM(m, cand[cand.length - 1].v)}).`;
+      }
+    }
+  } else {
+    h = `Each <b>row</b> is one lead — ${scope}, sorted by <b>${esc(LBL("f", cfg.sort.k))}</b> (${cfg.sort.dir === "desc" ? "newest / largest first" : "oldest / smallest first"}). The screen shows 25 rows per page; downloads include all ${fmtN(st.rows.length)} rows with these ${cfg.fields.length} columns.`;
+    if (cfg.fields.some((k) => FLD[k].g === "Customer profile")) h += " Customer-profile columns come from the application data in the Poonawala &amp; Muthoot forwarded-lead files; a blank means the customer didn't fill it in.";
+  }
+  // not shown on screen; kept as the description line at the top of Excel downloads
+  lastExplainText = h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+}
+
+function colItems() {
+  if (cfg.type === "kpi") return [["m", cfg.kpi.measure, esc(MEAS[cfg.kpi.measure].def)]];
+  if (cfg.type === "summary") return [
+    ...cfg.groups.map((g) => ["d", g.k, (g.mode === "bucket" ? "<b>Bucket → column blocks.</b> " : "<b>Aggregate → rows.</b> ") + esc(DIM[g.k].sub)]),
+    ...cfg.measures.map((k) => ["m", k, `<b>${esc(MEAS[k].g)}.</b> ${esc(MEAS[k].def)}`]),
+  ];
+  return cfg.fields.map((k) => ["f", k, `<b>${esc(FLD[k].g)}</b> · source: ${esc(FIELD_SRC[FLD[k].g])}`]);
+}
+function renderCols() {
+  $("colsList").innerHTML = colItems().map(([kind, k, def]) => {
+    const key = kind + ":" + k, dflt = kind === "m" ? MEAS[k].label : kind === "f" ? FLD[k].label : DIM[k].label;
+    return `<div class="col-row"><input class="inp" data-lk="${key}" value="${esc(cfg.labels[key] || "")}" placeholder="${esc(dflt)}" aria-label="Rename ${esc(dflt)}"><div class="col-def">${def}</div></div>`;
+  }).join("") + `<div class="hint" style="margin-top:4px">Leave a box empty to keep the default name. Names are saved with the report and used in downloads, emails and dashboard pins.</div>`;
+}
+$("colsList").oninput = (e) => {
+  const k = e.target.dataset.lk; if (!k) return;
+  const v = e.target.value.trim(); if (v) cfg.labels[k] = v; else delete cfg.labels[k];
+  refresh(true, true);
+};
+$("rTitle").oninput = (e) => { cfg.title = e.target.value; };
+$("rTitle").onblur = () => { if (!cfg.title.trim()) { cfg.title = ""; $("rTitle").value = ""; } };
+
+/* =====================================================================
+   9. Refresh cycle
+   ===================================================================== */
+function refresh(forcePreview, skipCols) {
+  const st = compute(); lastState = st;
+  renderLogic(st);
+  $("rTitle").placeholder = autoTitle();
+  if ($("auto").checked || forcePreview) { renderPreview(st); renderExplain(st); $("stale").hidden = true; }
+  else $("stale").hidden = false;
+  if (!skipCols) renderCols();
+}
+function changed() { page = 0; refresh(false); }
+$("genBtn").onclick = () => refresh(true);
+$("auto").onchange = () => { if ($("auto").checked) refresh(true); };
+function renderAll() { renderTypes(); renderDates(); renderFilters(); renderGroups(); renderOut(); renderSteps(); $("rTitle").value = cfg.title; refresh(true); }
+$("resetBtn").onclick = () => { cfg = defaultCfg(); renderAll(); toast("Started over"); };
+
+/* =====================================================================
+   10. Export / share / save
+   ===================================================================== */
+function exportTable() {
+  const st = lastState || compute();
+  if (cfg.type === "kpi") {
+    const m = MEAS[cfg.kpi.measure], a = newAcc(); st.rows.forEach((r) => accAdd(a, r));
+    const rows = [["Metric", "Value", "From", "To"], [LBL("m", m.k), m.v(a), st.from, st.to]];
+    if (cfg.kpi.compare !== "none") { const [pf, pt] = prevRange(st.from, st.to, cfg.kpi.compare, cfg.range.pick); rows.push([LBL("m", m.k) + " (comparison)", kpiValue(cfg, pf, pt), pf, pt]); }
+    return rows;
+  }
+  if (cfg.type === "summary") {
+    const S = st.summary; if (!S) return [["No values selected"]];
+    const head = [...(S.agg.length ? S.agg.map((k) => LBL("d", k)) : ["Group"]), ...S.cols.map((c) => (c.b != null ? dimFmt(S.bk, c.b, cfg) + " · " : S.bk ? "Total · " : "") + LBL("m", c.m))];
+    const num = (n, c) => { const x = S.val(n, c); return isFinite(x) ? (MEAS[c.m].f === "pct" ? +(x * 100).toFixed(2) : Math.round(x)) : ""; };
+    const rows = [head];
+    for (const L of S.leaves) rows.push([...(S.agg.length ? L.vals.map((v, i) => dimFmt(S.agg[i], v, cfg)) : ["All"]), ...S.cols.map((c) => num(L, c))]);
+    rows.push(["Grand total", ...Array(Math.max(0, S.agg.length - 1)).fill(""), ...S.cols.map((c) => num(S.total, c))]);
+    return rows;
+  }
+  const fs = cfg.fields.map((k) => FLD[k]);
+  return [fs.map((f) => LBL("f", f.k)), ...sortedRows(st).map((r) => fs.map((f) => r[f.k]))];
+}
+const fileBase = () => "Query_" + titleOf().replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 60) + "_" + iso(TODAY);
+/* ---------- Image (.jpg) export — KPI card or Summary table, with logo and plain-English query ---------- */
+const FONT = '"Inter", "Segoe UI", Arial, sans-serif';
+const TOK = { t: ["#fff7e3", "#92400e"], d: ["#eef2f7", "#0f172a"], f: ["#e7f7ee", "#166534"], g: ["#e8efff", "#1e40af"], b: ["#f1eafe", "#5b21b6"], m: ["#fff1e6", "#9a3412"] };
+const C = { navy: "#1b2c72", ink: "#0f172a", ink2: "#334155", muted: "#64748b", line: "#e6e9f0", soft: "#f7f9fc", blue: "#2563eb", green: "#16a34a", red: "#dc2626" };
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function fit(ctx, s, w) { if (ctx.measureText(s).width <= w) return s; while (s.length > 1 && ctx.measureText(s + "…").width > w) s = s.slice(0, -1); return s + "…"; }
+
+// The plain-English query, as styled word runs (tokens keep their highlight colours)
+function queryWords() {
+  const words = [];
+  $("logic").childNodes.forEach((n) => {
+    const text = n.textContent; if (!text) return;
+    const isTok = n.nodeType === 1 && n.classList.contains("tok");
+    const kind = isTok ? [...n.classList].find((c) => TOK[c]) : n.nodeType === 1 ? "muted" : null;
+    const parts = text.match(/\s+|\S+/g) || [];
+    const mine = [];
+    for (const p of parts) {
+      if (/^\s+$/.test(p)) { const last = mine[mine.length - 1] || words[words.length - 1]; if (last) last.sp = true; }
+      else mine.push({ w: p, sp: false, kind, tok: isTok });
+    }
+    if (isTok && mine.length) { mine[0].first = true; mine[mine.length - 1].last = true; }
+    words.push(...mine);
+  });
+  return words;
+}
+function layoutWords(ctx, words, maxW, size) {
+  const lines = [[]]; let x = 0;
+  ctx.font = `${size}px ${FONT}`; const spW = ctx.measureText(" ").width;
+  for (const wd of words) {
+    ctx.font = `${wd.tok ? 600 : 400} ${size}px ${FONT}`;
+    wd.ww = ctx.measureText(wd.w).width;
+    const need = (wd.first ? 6 : 0) + wd.ww + (wd.last ? 6 : 0);
+    if (x + need > maxW && lines[lines.length - 1].length) { lines.push([]); x = 0; }
+    x += wd.first ? 6 : 0; wd.x = x; x += wd.ww + (wd.last ? 6 : 0) + (wd.sp ? spW : 0); wd.spW = spW;
+    lines[lines.length - 1].push(wd);
+  }
+  return lines;
+}
+function drawWords(ctx, lines, x0, y0, size, lh) {
+  lines.forEach((ln, i) => {
+    const y = y0 + i * lh;
+    for (const wd of ln) {
+      if (wd.tok && TOK[wd.kind]) {
+        const l = wd.x - (wd.first ? 6 : 0), r = wd.x + wd.ww + (wd.last ? 6 : wd.sp ? wd.spW : 0);
+        ctx.fillStyle = TOK[wd.kind][0]; rr(ctx, x0 + l, y - size + 1, r - l + (wd.last ? 0 : 1), size + 10, 5); ctx.fill();
+      }
+      ctx.font = `${wd.tok ? 600 : 400} ${size}px ${FONT}`;
+      ctx.fillStyle = wd.tok && TOK[wd.kind] ? TOK[wd.kind][1] : wd.kind === "muted" ? C.muted : C.ink2;
+      ctx.fillText(wd.w, x0 + wd.x, y + 4);
+    }
+  });
+}
+// Summary rows in screen order, with subtotal and grand-total rows
+function summaryLines(S) {
+  const lines = [], { agg, subs, leaves, total } = S, showSubs = cfg.subtotals && S.groupSorted && agg.length > 1;
+  let prev = null;
+  const emit = (vals, from) => { for (let l = agg.length - 2; l >= from; l--) lines.push({ type: "sub", groups: agg.map((k, i) => (i === l ? "Total " + dimFmt(k, vals[l], cfg) : "")), node: subs.get(vals.slice(0, l + 1).join("\u0001")) }); };
+  for (const L of leaves) {
+    let d = 0; if (prev) while (d < agg.length && prev[d] === L.vals[d]) d++;
+    if (showSubs && prev && d < agg.length - 1) emit(prev, d);
+    lines.push({ type: "leaf", groups: agg.length ? L.vals.map((v, i) => (S.groupSorted && prev && i < d ? "" : dimFmt(agg[i], v, cfg))) : ["All"], node: L });
+    prev = L.vals;
+  }
+  if (showSubs && prev) emit(prev, 0);
+  return { lines, total: { type: "total", groups: (agg.length ? agg : [0]).map((k, i) => (i === 0 ? "Grand total" : "")), node: total } };
+}
+
+async function downloadImage() {
+  if (cfg.type === "report") { toast("Image download is available for KPI and Summary"); return; }
+  const st = compute(); refresh(true);
+  const M = 48, meas = document.createElement("canvas").getContext("2d");
+  let W = 1000, content = null;
+
+  if (cfg.type === "kpi") {
+    content = { kind: "kpi", d: kpiCardData(cfg, st.from, st.to, st.rows), style: cfg.kpi.style || "full" };
+    content.cardH = 150 + (content.d.cmp && content.style !== "minimal" ? 34 : 0) + (content.style === "full" ? 120 : 0);
+    content.h = content.cardH + 24;
+  } else {
+    const S = st.summary;
+    if (!S || !st.rows.length) { toast("Nothing to export — the summary is empty"); return; }
+    const { lines, total } = summaryLines(S), LIMIT = 80, shown = lines.slice(0, LIMIT);
+    const gCols = S.agg.length ? S.agg.map((k) => LBL("d", k)) : ["Group"];
+    meas.font = `13px ${FONT}`;
+    const gW = gCols.map((h, i) => Math.min(240, Math.max(90, meas.measureText(h).width + 24, ...[...shown, total].map((l) => { meas.font = `${l.type === "leaf" ? 400 : 700} 13px ${FONT}`; return meas.measureText(l.groups[i] || "").width + 24; }))));
+    const vCols = S.cols.map((c) => {
+      meas.font = `700 12px ${FONT}`; const longest = Math.max(...LBL("m", c.m).split(" ").map((w) => meas.measureText(w).width));
+      meas.font = `700 13px ${FONT}`; const vals = [...shown, total].map((l) => meas.measureText(fmtM(MEAS[c.m], S.val(l.node, c))).width);
+      return Math.max(78, longest + 20, ...vals.map((v) => v + 22));
+    });
+    const tableW = gW.reduce((a, b) => a + b, 0) + vCols.reduce((a, b) => a + b, 0);
+    W = Math.max(1000, Math.ceil(tableW + M * 2));
+    // header label wrapping
+    meas.font = `700 12px ${FONT}`;
+    const wrap = (s, w) => { const out = [""]; for (const word of s.split(" ")) { const t = out[out.length - 1] ? out[out.length - 1] + " " + word : word; if (meas.measureText(t).width > w - 16 && out[out.length - 1]) out.push(word); else out[out.length - 1] = t; } return out; };
+    const vHead = S.cols.map((c, i) => wrap(LBL("m", c.m), vCols[i]));
+    const headLines = Math.max(1, ...vHead.map((h) => h.length));
+    const bandH = S.bk ? 30 : 0, headH = 14 + headLines * 16, rowH = 30;
+    content = { kind: "summary", S, shown, total, more: lines.length - shown.length, gCols, gW, vCols, vHead, bandH, headH, rowH, tableW };
+    content.h = bandH + headH + rowH * (shown.length + 1) + (content.more > 0 ? 34 : 6);
+  }
+
+  // query text layout
+  const qSize = 16, qLh = 30, words = queryWords(), qLines = layoutWords(meas, words, W - M * 2 - 40, qSize);
+  const qBoxH = 46 + qLines.length * qLh + 8;
+  const headerH = 96, titleH = 86, footH = 54;
+  const H = Math.ceil(headerH + titleH + qBoxH + 28 + content.h + footH);
+
+  const cv = document.createElement("canvas"), sc = 2;
+  cv.width = W * sc; cv.height = H * sc;
+  const ctx = cv.getContext("2d"); ctx.scale(sc, sc); ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = C.navy; ctx.fillRect(0, 0, W, 6);
+
+  // header: logo + meta
+  ctx.fillStyle = C.navy; ctx.font = `700 18px ${FONT}`; ctx.fillText("Query System Automised", M, 56);
+  ctx.textAlign = "right"; ctx.fillStyle = C.muted; ctx.font = `12px ${FONT}`;
+  ctx.fillText("Generated " + new Date().toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }), W - M, 56);
+  ctx.textAlign = "left";
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(M, headerH - 0.5); ctx.lineTo(W - M, headerH - 0.5); ctx.stroke();
+
+  // title + type / period
+  let y = headerH + 40;
+  ctx.fillStyle = C.navy; ctx.font = `700 26px ${FONT}`; ctx.fillText(fit(ctx, titleOf(), W - M * 2), M, y);
+  y += 28;
+  const tag = cfg.type === "kpi" ? "SINGLE KPI" : "SUMMARY";
+  ctx.font = `700 11px ${FONT}`; const tw = ctx.measureText(tag).width + 14;
+  ctx.fillStyle = cfg.type === "kpi" ? "#fff7e3" : "#e8efff"; rr(ctx, M, y - 13, tw, 19, 4); ctx.fill();
+  ctx.fillStyle = cfg.type === "kpi" ? "#92400e" : C.blue; ctx.fillText(tag, M + 7, y + 1);
+  ctx.fillStyle = C.muted; ctx.font = `13px ${FONT}`;
+  ctx.fillText(`${fmtD(st.from)} – ${fmtD(st.to)} · ${cfg.basis === "disb" ? "by disbursal date" : "by lead created date"} · ${fmtN(st.rows.length)} leads`, M + tw + 10, y + 1);
+
+  // plain-English query
+  y = headerH + titleH;
+  ctx.fillStyle = C.soft; rr(ctx, M, y, W - M * 2, qBoxH, 10); ctx.fill();
+  ctx.strokeStyle = C.line; rr(ctx, M + 0.5, y + 0.5, W - M * 2 - 1, qBoxH - 1, 10); ctx.stroke();
+  ctx.fillStyle = C.navy; ctx.fillRect(M, y + 10, 3, qBoxH - 20);
+  ctx.fillStyle = C.ink; ctx.font = `700 13px ${FONT}`; ctx.fillText("Your query, in plain English", M + 20, y + 28);
+  drawWords(ctx, qLines, M + 20, y + 28 + qLh, qSize, qLh);
+  y += qBoxH + 28;
+
+  if (content.kind === "kpi") {
+    const { d, style } = content, cw = Math.min(W - M * 2, 620), cx = M, ch = content.cardH;
+    ctx.fillStyle = "#fff"; rr(ctx, cx, y, cw, ch, 14); ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; rr(ctx, cx, y, cw, ch, 14); ctx.stroke();
+    let ky = y + 40;
+    ctx.fillStyle = C.ink2; ctx.font = `700 13px ${FONT}`; ctx.fillText(LBL("m", d.m.k).toUpperCase(), cx + 28, ky);
+    ky += 62; ctx.fillStyle = C.navy; ctx.font = `700 54px ${FONT}`; ctx.fillText(fmtM(d.m, d.v, true), cx + 28, ky);
+    if (d.m.f === "amt") { const vw = ctx.measureText(fmtM(d.m, d.v, true)).width; ctx.fillStyle = C.muted; ctx.font = `14px ${FONT}`; ctx.fillText(fmtAmt(d.v), cx + 40 + vw, ky); }
+    if (d.cmp && style !== "minimal") {
+      ky += 34; let x = cx + 28; ctx.font = `700 15px ${FONT}`;
+      if (d.cmp.delta) { const t = (d.cmp.up ? "▲ " : "▼ ") + d.cmp.delta; ctx.fillStyle = d.cmp.up ? C.green : C.red; ctx.fillText(t, x, ky); x += ctx.measureText(t).width + 10; }
+      ctx.fillStyle = C.muted; ctx.font = `14px ${FONT}`; ctx.fillText(`vs ${fmtM(d.m, d.cmp.pv, true)} · ${d.cmp.label}`, x, ky);
+    }
+    if (style === "full" && d.series.length) {
+      const sx = cx + 28, sw = cw - 56, sy = ky + 22, sh = 84, s = d.series, mx = Math.max(...s, 1e-9);
+      const px = (i) => sx + (s.length < 2 ? sw / 2 : (i * sw) / (s.length - 1)), py = (v) => sy + sh - 4 - (v / mx) * (sh - 12);
+      ctx.beginPath(); s.forEach((v, i) => (i ? ctx.lineTo(px(i), py(v)) : ctx.moveTo(px(i), py(v)))); ctx.lineTo(sx + sw, sy + sh); ctx.lineTo(sx, sy + sh); ctx.closePath(); ctx.fillStyle = "#e8efff"; ctx.fill();
+      ctx.beginPath(); s.forEach((v, i) => (i ? ctx.lineTo(px(i), py(v)) : ctx.moveTo(px(i), py(v)))); ctx.strokeStyle = C.blue; ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.stroke();
+      ky = sy + sh + 24; ctx.fillStyle = C.muted; ctx.font = `13px ${FONT}`; ctx.fillText(`${d.weekly ? "Weekly" : "Daily"} trend · ${fmtD(d.from)} – ${fmtD(d.to)}`, cx + 28, ky);
+    } else { ky += 30; ctx.fillStyle = C.muted; ctx.font = `13px ${FONT}`; ctx.fillText(`${fmtD(d.from)} – ${fmtD(d.to)}`, cx + 28, ky); }
+  } else {
+    const T = content, S = T.S, x0 = M;
+    let x;
+    // bucket band
+    if (T.bandH) {
+      x = x0 + T.gW.reduce((a, b) => a + b, 0);
+      const blocks = [...S.buckets.map((b) => dimFmt(S.bk, b, cfg)), "Total"];
+      blocks.forEach((b, bi) => {
+        const w = T.vCols.slice(bi * S.ms.length, (bi + 1) * S.ms.length).reduce((a, c) => a + c, 0);
+        ctx.fillStyle = b === "Total" && bi === blocks.length - 1 ? "#eef2f7" : "#f1eafe"; ctx.fillRect(x, y, w, T.bandH);
+        ctx.fillStyle = b === "Total" && bi === blocks.length - 1 ? C.ink : "#5b21b6"; ctx.font = `700 12px ${FONT}`; ctx.textAlign = "center"; ctx.fillText(fit(ctx, b, w - 10), x + w / 2, y + 20); ctx.textAlign = "left";
+        ctx.strokeStyle = "#ddd3f7"; ctx.beginPath(); ctx.moveTo(x + 0.5, y); ctx.lineTo(x + 0.5, y + T.bandH); ctx.stroke();
+        x += w;
+      });
+      y += T.bandH;
+    }
+    // column headers
+    ctx.fillStyle = C.navy; ctx.fillRect(x0, y, T.tableW, T.headH);
+    ctx.fillStyle = "#fff"; ctx.font = `700 12px ${FONT}`; x = x0;
+    T.gCols.forEach((h, i) => { ctx.fillText(fit(ctx, h, T.gW[i] - 20), x + 10, y + T.headH - 12); x += T.gW[i]; });
+    T.vHead.forEach((hl, i) => { ctx.textAlign = "right"; hl.forEach((ln, j) => ctx.fillText(ln, x + T.vCols[i] - 10, y + T.headH - 12 - (hl.length - 1 - j) * 16)); ctx.textAlign = "left"; x += T.vCols[i]; });
+    y += T.headH;
+    // rows
+    const drawRow = (l, idx) => {
+      const bg = l.type === "total" ? "#eaf0ff" : l.type === "sub" ? "#f4f7ff" : idx % 2 ? C.soft : "#fff";
+      ctx.fillStyle = bg; ctx.fillRect(x0, y, T.tableW, T.rowH);
+      ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(x0, y + T.rowH - 0.5); ctx.lineTo(x0 + T.tableW, y + T.rowH - 0.5); ctx.stroke();
+      const bold = l.type !== "leaf"; ctx.font = `${bold ? 700 : 400} 13px ${FONT}`;
+      let xx = x0;
+      l.groups.forEach((g, i) => { ctx.fillStyle = l.type === "sub" ? C.navy : C.ink; ctx.fillText(fit(ctx, g || "", T.gW[i] - 20), xx + 10, y + 20); xx += T.gW[i]; });
+      ctx.textAlign = "right";
+      S.cols.forEach((c, i) => { ctx.fillStyle = l.type === "sub" ? C.navy : C.ink; ctx.fillText(fmtM(MEAS[c.m], S.val(l.node, c)), xx + T.vCols[i] - 10, y + 20); xx += T.vCols[i]; });
+      ctx.textAlign = "left"; y += T.rowH;
+    };
+    T.shown.forEach(drawRow); drawRow(T.total, 0);
+    ctx.strokeStyle = C.line; ctx.strokeRect(x0 + 0.5, y - T.rowH * (T.shown.length + 1) - T.headH + 0.5, T.tableW - 1, T.rowH * (T.shown.length + 1) + T.headH - 1);
+    if (T.more > 0) { ctx.fillStyle = C.muted; ctx.font = `italic 12px ${FONT}`; ctx.fillText(`Showing the first ${T.shown.length} rows — ${fmtN(T.more)} more in the Excel / CSV download.`, x0, y + 22); }
+  }
+
+  // footer
+  const fy = H - 24;
+  ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(M, H - footH + 6); ctx.lineTo(W - M, H - footH + 6); ctx.stroke();
+  ctx.fillStyle = C.muted; ctx.font = `12px ${FONT}`;
+  ctx.fillText(SOURCE.kind === "default" ? "Source: default data" : "Source: " + SOURCE.files.join(", "), M, fy);
+  ctx.textAlign = "right"; ctx.fillText("Query System Automised", W - M, fy); ctx.textAlign = "left";
+
+  const a = document.createElement("a"); a.href = cv.toDataURL("image/jpeg", 0.93); a.download = fileBase() + ".jpg";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("Downloaded " + fileBase() + ".jpg");
+}
+
+// Footer for every download: the plain-English query, data source and time generated
+function exportFooter() {
+  return {
+    query: $("logic").innerText.replace(/\s+/g, " ").trim(),
+    source: SOURCE.kind === "default" ? "Source: default data" : "Source: " + SOURCE.files.join(", "),
+    generated: "Generated " + new Date().toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " · Query System Automised",
+  };
+}
+function download(kind) {
+  if (kind === "jpg") return downloadImage();
+  const rows = exportTable(), ft = exportFooter();
+  let blob, name;
+  if (kind === "csv") {
+    const all = [...rows, [], ["Your query, in plain English"], [ft.query], [ft.source], [ft.generated]];
+    const csv = all.map((r) => r.map((x) => { const s = String(x == null ? "" : x); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\r\n");
+    blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }); name = fileBase() + ".csv";
+  } else {
+    const span = Math.max(...rows.map((r) => r.length));
+    const foot = `<tr></tr><tr><td colspan="${span}" style="font-weight:bold;background:#eef2f7">Your query, in plain English</td></tr>` +
+      `<tr><td colspan="${span}" style="white-space:normal">${esc(ft.query)}</td></tr>` +
+      `<tr><td colspan="${span}" style="color:#64748b;font-style:italic">${esc(ft.source)} · ${esc(ft.generated)}</td></tr>`;
+    const html = `<html><head><meta charset="utf-8"></head><body><table border="1"><tr><th colspan="${span}" style="font-size:14pt;text-align:left">${esc(titleOf())}</th></tr><tr><td colspan="${span}" style="white-space:normal">${esc(lastExplainText)}</td></tr><tr></tr>${rows.map((r, i) => "<tr>" + r.map((x) => (i === 0 ? "<th>" : "<td>") + esc(x) + (i === 0 ? "</th>" : "</td>")).join("") + "</tr>").join("")}${foot}</table></body></html>`;
+    blob = new Blob([html], { type: "application/vnd.ms-excel" }); name = fileBase() + ".xls";
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("Downloaded " + name + " (" + fmtN(rows.length - 1) + " rows)");
+}
+$("dlBtn").onclick = () => { $("dlJpg").hidden = cfg.type === "report"; $("dlPop").hidden = !$("dlPop").hidden; };
+$("dlPop").onclick = (e) => { const k = e.target.dataset.dl; if (!k) return; $("dlPop").hidden = true; download(k); };
+
+function shareText() {
+  const st = lastState || compute();
+  const head = `${titleOf()} · ${fmtD(st.from)} – ${fmtD(st.to)}`;
+  if (cfg.type === "kpi") { const m = MEAS[cfg.kpi.measure], a = newAcc(); st.rows.forEach((r) => accAdd(a, r)); return `${head}\n${LBL("m", m.k)}: ${fmtM(m, m.v(a), true)}\n(${fmtN(st.rows.length)} leads in scope)`; }
+  if (cfg.type === "summary" && st.summary) return `${head}\n${fmtN(st.summary.leaves.length)} rows · ${fmtN(st.rows.length)} leads\nFull table attached.`;
+  return `${head}\n${fmtN(st.rows.length)} leads · report attached.`;
+}
+
+function modal(title, body, foot) {
+  $("modalRoot").innerHTML = `<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-h"><h3>${esc(title)}</h3><button class="x-btn" data-close aria-label="Close">✕</button></div><div class="modal-b">${body}</div><div class="modal-f">${foot || ""}</div></div></div>`;
+  const bg = $("modalRoot").firstElementChild;
+  bg.onclick = (e) => { if (e.target === bg || e.target.closest("[data-close]")) closeModal(); };
+  return bg;
+}
+const closeModal = () => ($("modalRoot").innerHTML = "");
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); openMS.forEach((m) => m.close()); } });
+
+$("mailBtn").onclick = () => {
+  const m = modal("Email this " + TYPES[cfg.type].label.toLowerCase(), `
+    <div class="lbl">To</div><input class="inp" id="mTo" placeholder="name@company.com, other@company.com">
+    <div class="lbl">Subject</div><input class="inp" id="mSub" value="${esc(shareText().split("\n")[0])}">
+    <div class="lbl">Attach as</div><div class="seg" id="mFmt"><button class="on" data-v="xls">Excel</button><button data-v="csv">CSV</button></div>
+    <div class="lbl">Message</div><div class="msg-prev" style="background:var(--bg)">${esc(shareText())}</div>`,
+    `<button class="btn" data-close>Cancel</button><button class="btn primary" id="mSend">Send email</button>`);
+  m.querySelector("#mFmt").onclick = (e) => { if (e.target.dataset.v) [...e.currentTarget.children].forEach((b) => b.classList.toggle("on", b === e.target)); };
+  m.querySelector("#mSend").onclick = () => { const to = $("mTo").value.split(/[,;\s]+/).filter(Boolean); if (!to.length || !to.every((x) => /^\S+@\S+\.\S+$/.test(x))) { $("mTo").style.borderColor = "var(--red)"; $("mTo").focus(); return; } closeModal(); toast("Demo: email with " + fileBase() + " queued for " + to.length + " recipient" + (to.length > 1 ? "s" : "")); };
+};
+$("waBtn").onclick = () => {
+  const m = modal("Share on WhatsApp", `
+    <div class="lbl">Phone numbers</div><input class="inp" id="wTo" placeholder="98xxxxxxxx, 97xxxxxxxx">
+    <div class="lbl">Message preview</div><div class="msg-prev">${esc(shareText())}</div>
+    <div class="hint">The file goes as a document attachment through the WhatsApp business number.</div>`,
+    `<button class="btn" data-close>Cancel</button><button class="btn primary" id="wSend" style="background:#16a34a;border-color:#16a34a">Send on WhatsApp</button>`);
+  m.querySelector("#wSend").onclick = () => { const to = $("wTo").value.split(/[,;\s]+/).filter(Boolean); if (!to.length || !to.every((x) => /^\+?\d{10,13}$/.test(x))) { $("wTo").style.borderColor = "var(--red)"; $("wTo").focus(); return; } closeModal(); toast("Demo: WhatsApp message queued for " + to.length + " number" + (to.length > 1 ? "s" : "")); };
+};
+
+/* saved library (browser storage only; prototype) */
+const LS_KEY = "creditx-report-builder-saved";
+function loadSaved() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch (e) { return []; } }
+let SAVED = loadSaved();
+function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(SAVED)); } catch (e) {} renderPins(); $("libCount").textContent = SAVED.length; }
+const DOW = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+function schedTxt(s) { if (!s) return ""; return s.freq === "daily" ? "Daily at " + s.time : s.freq === "weekly" ? "Every " + s.dow + " at " + s.time : s.freq === "monthly" ? "Monthly on day " + s.dom + " at " + s.time : "One-time"; }
+
+document.querySelectorAll("[data-save]").forEach((b) => b.onclick = () => openSave(b.dataset.save));
+function openSave(kind) {
+  const defName = titleOf();
+  const isRep = kind === "report";
+  const m = modal(isRep ? "Save as custom report" : kind === "kpi" ? "Save as KPI tile" : "Save as Summary widget", `
+    <div class="lbl">Name</div><input class="inp" id="sName" value="${esc(defName)}">
+    ${isRep ? `
+      <div class="lbl">Schedule of generation</div>
+      <div class="row2"><select class="inp" id="sFreq"><option value="daily">Daily</option><option value="weekly" selected>Weekly</option><option value="monthly">Monthly</option><option value="once">Just save, no schedule</option></select><input class="inp" type="time" id="sTime" value="09:00"></div>
+      <div id="sWhen" style="margin-top:8px"></div>
+      <div class="lbl">Mail to</div><input class="inp" id="sMail" placeholder="name@company.com, other@company.com">
+      <div class="lbl">Also send on WhatsApp (optional)</div><input class="inp" id="sWa" placeholder="98xxxxxxxx">
+      ${cfg.range.pick === "custom" ? `<div class="warn">You picked fixed custom dates, so every scheduled run will send the <b>same</b> period. For a rolling report, pick a quick range like Month-to-date in step 2.</div>` : `<div class="hint">Each run recalculates <b>${QUICK.find((q) => q[0] === cfg.range.pick)[1]}</b> relative to the run date.</div>`}`
+    : `<div class="hint">${kind === "kpi" ? "The tile appears in the “Pinned to dashboard” strip and recalculates live with the same rolling dates and filters." : "The widget appears in the “Pinned to dashboard” strip; click it to open the table."}</div>`}`,
+    `<button class="btn" data-close>Cancel</button><button class="btn primary" id="sOk">Save</button>`);
+  const when = () => { const f = $("sFreq").value; $("sWhen").innerHTML = f === "weekly" ? `<select class="inp" id="sDow">${DOW.map((d) => `<option>${d}</option>`).join("")}</select>` : f === "monthly" ? `<select class="inp" id="sDom">${Array.from({ length: 28 }, (_, i) => `<option>${i + 1}</option>`).join("")}</select>` : ""; };
+  if (isRep) { when(); $("sFreq").onchange = when; }
+  m.querySelector("#sOk").onclick = () => {
+    const name = $("sName").value.trim(); if (!name) { $("sName").style.borderColor = "var(--red)"; return; }
+    const item = { id: Date.now(), name, kind, cfg: clone(cfg), created: iso(TODAY) };
+    if (isRep) {
+      const mail = $("sMail").value.split(/[,;\s]+/).filter(Boolean);
+      if (mail.some((x) => !/^\S+@\S+\.\S+$/.test(x))) { $("sMail").style.borderColor = "var(--red)"; return; }
+      const f = $("sFreq").value;
+      item.schedule = f === "once" ? null : { freq: f, time: $("sTime").value, dow: f === "weekly" ? $("sDow").value : null, dom: f === "monthly" ? $("sDom").value : null };
+      item.mailTo = mail; item.wa = $("sWa").value.trim();
+    }
+    SAVED.unshift(item); persist(); closeModal();
+    toast(isRep ? "Saved “" + name + "”" + (item.schedule ? " · " + schedTxt(item.schedule) : "") : "Pinned “" + name + "” to the dashboard");
+  };
+}
+
+function renderPins() {
+  const pins = SAVED.filter((s) => s.kind !== "report");
+  $("pins").hidden = !pins.length;
+  $("pinsRow").innerHTML = pins.map((s) => {
+    const c = Object.assign(defaultCfg(), s.cfg), [f, t] = getRange(c);
+    if (s.kind === "kpi") { const d = kpiCardData(c, f, t, rowsFor(c, f, t).rows); return `<button class="pin" data-id="${s.id}">${kpiCardHTML(d, c.kpi.style || "compact", s.name)}</button>`; }
+    const S = buildSummary(c, rowsFor(c, f, t).rows);
+    return `<button class="pin" data-id="${s.id}"><div class="k-label">${esc(s.name)}</div><div class="k-value" style="font-size:15px">Summary · ${fmtN(S.leaves.length)} rows</div><div class="k-sub">Click to open · ${fmtD(f)} – ${fmtD(t)}</div></button>`;
+  }).join("");
+}
+$("pinsRow").onclick = (e) => { const b = e.target.closest(".pin"); if (b) loadSavedItem(+b.dataset.id); };
+function loadSavedItem(id) { const s = SAVED.find((x) => x.id === id); if (!s) return; cfg = Object.assign(defaultCfg(), clone(s.cfg)); page = 0; renderAll(); closeModal(); toast("Opened “" + s.name + "”"); window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+$("libBtn").onclick = () => {
+  const draw = () => {
+    const b = $("modalRoot").querySelector(".modal-b");
+    b.innerHTML = SAVED.length ? SAVED.map((s) => `<div class="lib-item"><div><div class="n"><span class="tag ${s.kind === "report" ? "report" : s.kind}">${s.kind === "report" ? "Custom report" : s.kind === "kpi" ? "KPI" : "Summary"}</span>${esc(s.name)}</div>
+      <div class="s">${s.kind === "report" ? (s.schedule ? schedTxt(s.schedule) : "Not scheduled") + (s.mailTo && s.mailTo.length ? " · mail to " + esc(s.mailTo.join(", ")) : "") + (s.wa ? " · WhatsApp " + esc(s.wa) : "") : "Pinned to dashboard"} · saved ${fmtD(s.created)}</div></div>
+      <div style="display:flex;gap:6px"><button class="btn" data-open="${s.id}">Open</button><button class="btn" data-del="${s.id}" title="Delete">✕</button></div></div>`).join("")
+      : emptyBox("Nothing saved yet", "Build something, then use Save as custom report / KPI / Summary.");
+    b.querySelectorAll("[data-open]").forEach((x) => x.onclick = () => loadSavedItem(+x.dataset.open));
+    b.querySelectorAll("[data-del]").forEach((x) => x.onclick = () => { SAVED = SAVED.filter((s) => s.id !== +x.dataset.del); persist(); draw(); });
+  };
+  modal("My saved reports, KPIs & summaries", "", `<button class="btn" data-close>Close</button>`);
+  draw();
+};
+
+let toastT;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
+
+/* =====================================================================
+   11. Boot
+   ===================================================================== */
+/* =====================================================================
+   11. Data sources — upload real files, or fall back to the dummy data
+   ===================================================================== */
+const DEFAULT = { data: DATA, today: new Date(TODAY) };
+let SOURCE = { kind: "default" };
+const SRC_KEY = "creditx-report-builder-data";
+const EXPECTED = [
+  { k: "allPartner", name: "All Partner Reports", file: "All_Partner_Reports_<date>.zip, or the compiled .xlsx", gives: "Lead Enriched – Muthoot, Mapped Customer – Poonawala, plus agent & daily summaries" },
+  { k: "pfl", name: "Poonawala forwarded leads (joined)", file: "poonawala_forwarded_leads_joined.xlsx", gives: "Every forwarded lead — created date, partner, agent, branch, customer profile — plus Poonawala loan status" },
+  { k: "mfl", name: "Muthoot matched lead forwarded report", file: "Muthoot_matched_lead_forwarded_report.xlsx", gives: "Forwarded leads matched to Muthoot user status, stage, sub-status & disbursed amount, plus customer profile" },
+];
+const ROLE_TXT = { applicant: "Leads + customer profile", mflStatus: "Muthoot lead status", pflStatus: "Poonawala loan status", agentSummary: "agent summary (totals only, not used)", dailySummary: "daily summary (totals only, not used)", unknown: "not recognised, skipped", empty: "empty" };
+const BRANCH_STATE = Object.fromEntries(ORG.flatMap((o) => Object.entries(o.st).flatMap(([s, bs]) => bs.map((b) => [b, s]))));
+
+const loadScript = (src) => new Promise((res, rej) => {
+  if (document.querySelector(`script[src="${src}"]`)) return res();
+  const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Couldn't load the spreadsheet reader — check the internet connection.")); document.head.appendChild(s);
+});
+async function loadLibs() {
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
+}
+function parseBook(name, buf, from) {
+  const wb = XLSX.read(buf, { type: "array" });
+  return { name, from, sheets: wb.SheetNames.map((s) => ({ name: s, rows: XLSX.utils.sheet_to_json(wb.Sheets[s], { defval: "", raw: true })
+    .map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [String(k).trim(), typeof v === "string" ? v.trim() : v]))) })) };
+}
+async function readFiles(files) {
+  await loadLibs();
+  const books = [];
+  for (const f of files) {
+    const buf = await f.arrayBuffer();
+    if (/\.zip$/i.test(f.name)) {
+      const z = await JSZip.loadAsync(buf);
+      for (const e of Object.values(z.files)) if (!e.dir && /\.(xlsx|xls|csv)$/i.test(e.name)) books.push(parseBook(e.name.split("/").pop(), await e.async("arraybuffer"), f.name));
+    } else books.push(parseBook(f.name, buf));
+  }
+  return books;
+}
+function sheetRole(rows) {
+  if (!rows.length) return "empty";
+  const h = new Set(Object.keys(rows[0]));
+  if (h.has("redirectReferenceID") && h.has("lead_created_at")) return "applicant";
+  if (h.has("User Status") && h.has("Stage")) return "mflStatus";
+  if (h.has("redirect ref") && h.has("Loan Status")) return "pflStatus";
+  if (h.has("Name of the staff")) return "agentSummary";
+  if (h.has("Leads Created in CreditX")) return "dailySummary";
+  return "unknown";
+}
+
+// value cleaners
+const str = (v) => (v == null ? "" : String(v).replace(/^"+|"+$/g, "").trim());
+const num = (v) => { if (v === "" || v == null) return null; const n = +String(v).replace(/[,₹\s]/g, ""); return isFinite(n) ? n : null; };
+const optLabel = (v) => { const s = str(v), m = s.match(/'label':\s*'([^']*)'/); return m ? m[1] : s; };
+const mobKey = (v) => str(v).replace(/\D/g, "").slice(-10);
+function xlDate(v) {
+  if (v === "" || v == null) return "";
+  if (typeof v === "number") { const d = new Date(Math.round((v - 25569) * 864e5)); return iso(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); }
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{1,2})[-\/ ]([A-Za-z]{3})[-\/ ](\d{2,4})/);
+  if (m) { const d = new Date(`${m[1]} ${m[2]} ${m[3].length === 2 ? "20" + m[3] : m[3]}`); if (!isNaN(d)) return iso(d); }
+  const d = new Date(s); return isNaN(d) ? "" : iso(d);
+}
+const NO_LENDER = { ld: "No lender data", ad: "No lender data", sub: "" };
+function mflDisp(m) {
+  if (!m || !(m["User Status"] || m["Stage"])) return NO_LENDER;
+  const us = str(m["User Status"]).toUpperCase(), stage = str(m["Stage"]), sub = str(m["Substatus"]);
+  const ld = /TOKEN/.test(us) ? "Token issued" : /DISQUAL/.test(us) ? "Disqualified" : /EXPIRED/.test(us) ? "Expired" : /QUALIFIED/.test(us) ? "Qualified" : "No lender data";
+  const ad = /DISBURSED/i.test(sub) ? "Disbursed" : /disqualified/i.test(stage) ? "Rejected" : /unclassified/i.test(stage) ? "Drop off" : stage ? "In process" : "No lender data";
+  return { ld, ad, sub: sub || stage };
+}
+function pflDisp(p) {
+  if (!p || !p["Loan Status"]) return NO_LENDER;
+  const ls = str(p["Loan Status"]), ss = str(p["Third Party Data - Partner_Substage"]);
+  const ad = /disburs/i.test(ls) ? "Disbursed" : /reject/i.test(ls) ? "Rejected" : /drop/i.test(ls) ? "Drop off" : "In process";
+  const ld = /disqualif/i.test(ss) || ad === "Rejected" ? "Disqualified" : ad === "Drop off" ? "Expired" : "Qualified";
+  return { ld, ad, sub: ss || ls };
+}
+// One CreditX lead (a = applicant row, may be {}), with Muthoot (m) or Poonawala (p) outcome
+function normLead(ref, a, product, m, p, fallbackDate, asOf) {
+  const D = product === "MFL" ? mflDisp(m) : pflDisp(p);
+  const amtM = num(m && m["Disbursement Amount"]) || 0, amtP = num(p && p["Loan Details - Loan Amount"]) || 0;
+  const appDate = product === "MFL" ? xlDate(m && m["Application Created At"]) : xlDate(p && p["Activity Date"]);
+  const created = xlDate(a.lead_created_at) || appDate || fallbackDate;
+  const disbDate = D.ad !== "Disbursed" ? "" : product === "PFL" ? xlDate(p["Finnone Reverse Update - Disbursal Date"] || p["Loan Disbursement Date"]) || appDate || created : appDate || created;
+  const branch = str(a.agent_city_or_branch || (m && m["Agent Branch"]) || (p && p["agent branch"])) || "Unknown";
+  const dob = xlDate(a.customer_dob);
+  const age = dob ? Math.floor((pd(asOf) - pd(dob)) / (365.25 * 864e5)) : null;
+  const pan = str(a.customer_pancard);
+  const income = a.monthly_income !== undefined && a.monthly_income !== "" ? num(a.monthly_income) : num(a.estimatedMonthlyIncome);
+  const ms = str(a.match_status);
+  return {
+    leadId: ref || str((m && m["Loan Application No"]) || (p && p["lead number"])) || "—", created,
+    cust: str(a.customer_full_name || (m && m["Customer Name"]) || (p && p.name)).toUpperCase(),
+    custId: str(a.applicationId || (m && m["Customer ID"])), mobile: str(a.customer_mobile || (m && m["Mobile Number"])),
+    matchType: str(m && m["Match Type"]) || (ms ? (ms === "both" ? "Matched" : "Not matched") : D.ad === "No lender data" ? "Not matched" : "Matched"),
+    partner: str(a.partner || (m && m["Partner Name"]) || (p && p.Partner)) || "Unmapped",
+    state: str(a.state) || BRANCH_STATE[branch] || "Unknown", branch,
+    agent: str(a.agent || (m && m["Agent Name"]) || (p && p["agent name"])) || "Unknown agent",
+    agentCode: str(a.agent_employee_code || (m && m["Agent Code"]) || (p && p["agent id"])),
+    agentContact: str(a.agent_phone || (m && m["Agent Contact"]) || (p && p["agent contact"])),
+    product, productLabel: PL[product], leadDisp: D.ld, appDisp: D.ad, subStatus: D.sub,
+    appNo: product === "MFL" ? str(m && m["Loan Application No"]) : str(p && (p["Lead Number"] || p["lead number"] || p["Application ID - CRM Application ID"])),
+    appDate, loanAmt: product === "MFL" ? amtM : amtP, disbAmt: D.ad === "Disbursed" ? (product === "MFL" ? amtM : amtP) : 0, disbDate,
+    education: str(a.education), income, creditScore: num(a.creditBureauScore), age, dob,
+    email: str(a.customer_email), pan: pan ? "XXXXX" + pan.slice(5, 9) + pan.slice(-1) : "",
+    caste: str(a.caste), occupation: str(a.occupation), loanPurpose: optLabel(a.loanPurpose),
+    yearsExp: num(a.years_of_experience), workers: num(a.numberOfFullTimeWorkers), tenure: num(a.loanTenure), reqAmt: num(a.loanAmount),
+    district: str(a.district_or_city), pincode: str(a.pincode),
+  };
+}
+
+function buildFromBooks(books) {
+  const found = new Set(), notes = [], fileLog = new Map();
+  const app = new Map(), mflByMob = new Map(), pflByRef = new Map();
+  let fileDate = "", mflOrphans = 0;
+  for (const b of books) {
+    const fn = (b.from || b.name).toLowerCase();
+    const dm = (b.from || b.name).match(/(\d{4}-\d{2}-\d{2})/); if (dm && !fileDate) fileDate = dm[1];
+    const kind = /poonawala/.test(fn) ? "pfl" : /muthoot/.test(fn) ? "mfl" : /all_partner|compiled|partner_report/.test(fn) ? "allPartner" : null;
+    if (kind) found.add(kind);
+    const key = b.from || b.name; if (!fileLog.has(key)) fileLog.set(key, { books: 0, sheets: new Map() });
+    const L = fileLog.get(key); L.books++;
+    for (const s of b.sheets) {
+      const role = sheetRole(s.rows);
+      const tag = s.name + " — " + ROLE_TXT[role]; L.sheets.set(tag, (L.sheets.get(tag) || 0) + s.rows.length);
+      if (role === "applicant") {
+        for (const row of s.rows) {
+          const k = str(row.redirectReferenceID);
+          if (!k) { if (row["User Status"]) mflOrphans++; continue; }
+          const cur = app.get(k) || {}; for (const [kk, vv] of Object.entries(row)) if (vv !== "" && vv != null) cur[kk] = vv; app.set(k, cur);
+        }
+      } else if (role === "mflStatus") { for (const row of s.rows) { const k = mobKey(row["Mobile Number"]); if (k && !mflByMob.has(k)) mflByMob.set(k, row); } }
+      else if (role === "pflStatus") { for (const row of s.rows) { const k = str(row["redirect ref"]); if (k && !pflByRef.has(k)) pflByRef.set(k, row); } }
+    }
+  }
+  const fallbackDate = fileDate ? iso(addDays(pd(fileDate), -1)) : iso(new Date());
+  // anchor "today" for ages: the latest date seen in the files
+  let asOf = fallbackDate; for (const a of app.values()) { const d = xlDate(a.lead_created_at); if (d > asOf) asOf = d; }
+  const rows = [], usedM = new Set(), usedRef = new Set();
+  // Muthoot status rows are matched to CreditX leads by mobile, then by name (the "Name Only" matches)
+  const nameKey = (v) => str(v).toUpperCase().replace(/[^A-Z]/g, "");
+  const mflByName = new Map(); for (const m of mflByMob.values()) { const k = nameKey(m["Customer Name"]); if (k && !mflByName.has(k)) mflByName.set(k, m); }
+  const claim = (m) => (m && !usedM.has(m) ? (usedM.add(m), m) : null);
+  let noDate = 0;
+  for (const [ref, a] of app) {
+    const product = /poonawala/i.test(str(a.redirectToPartner)) ? "PFL" : "MFL";
+    let m = null, p = null;
+    if (product === "MFL") {
+      const byMob = mflByMob.get(mobKey(a.customer_mobile)), byName = mflByName.get(nameKey(a.customer_full_name));
+      if (a["User Status"] || a["Stage"]) { m = a; usedM.add(byMob); if (byName && nameKey(byName["Customer Name"]) === nameKey(a["Customer Name"])) usedM.add(byName); }
+      else m = claim(byMob) || claim(byName);
+    } else { p = a["Loan Status"] ? a : pflByRef.get(ref) || null; if (pflByRef.has(ref)) usedRef.add(ref); }
+    if (!xlDate(a.lead_created_at)) noDate++;
+    rows.push(normLead(ref, a, product, m, p, fallbackDate, asOf));
+  }
+  // lender rows that didn't match any uploaded CreditX lead
+  let addedLender = 0;
+  for (const m of mflByMob.values()) {
+    if (usedM.has(m)) continue;
+    if (!str(m["Partner Name"])) { mflOrphans++; continue; }
+    const r = normLead("", {}, "MFL", m, null, fallbackDate, asOf); if (!xlDate(m["Application Created At"])) noDate++; rows.push(r); addedLender++;
+  }
+  for (const [ref, p] of pflByRef) {
+    if (usedRef.has(ref)) continue;
+    const r = normLead(ref, {}, "PFL", null, p, fallbackDate, asOf); noDate++; rows.push(r); addedLender++;
+  }
+  // A customer with several CreditX leads gets the same lender application copied onto each one.
+  // Keep the outcome on the lead created closest before the application date; mark the rest as repeats.
+  const byApp = new Map();
+  for (const r of rows) if (r.appNo && r.appDisp !== "No lender data") { const k = r.product + "|" + r.appNo; if (!byApp.has(k)) byApp.set(k, []); byApp.get(k).push(r); }
+  let repeats = 0;
+  for (const list of byApp.values()) {
+    if (list.length < 2) continue;
+    const ref = list[0].appDate || "9999";
+    list.sort((x, y) => { const bx = x.created <= ref, by = y.created <= ref; return bx !== by ? (bx ? -1 : 1) : bx ? y.created.localeCompare(x.created) : x.created.localeCompare(y.created); });
+    for (const r of list.slice(1)) {
+      Object.assign(r, { leadDisp: "No lender data", appDisp: "No lender data", subStatus: "Repeat lead — lender outcome counted on " + (list[0].leadId || "another lead"), appNo: "", appDate: "", loanAmt: 0, disbAmt: 0, disbDate: "" });
+      repeats++;
+    }
+  }
+  if (repeats) notes.push(`${fmtN(repeats)} repeat leads shared a lender application with another lead of the same customer; the outcome is counted once, on the lead closest to the application date.`);
+  if (!app.size && rows.length) notes.push("No lead file (Poonawala / Muthoot forwarded-lead report) found, so leads were built from the lender sheets only — customer-profile fields will be blank.");
+  if (addedLender && app.size) notes.push(`${fmtN(addedLender)} lender rows had no matching lead in the uploaded files and were added on their own (no customer profile).`);
+  if (mflOrphans) notes.push(`${fmtN(mflOrphans)} Muthoot rows didn't match any lead (Muthoot customers from other channels) and were left out.`);
+  if (noDate) notes.push(`${fmtN(noDate)} lead${noDate > 1 ? "s" : ""} had no created date — dated ${fmtD(fallbackDate)} (from the file name / report period).`);
+  if (rows.some((r) => r.product === "MFL" && r.appDisp === "Disbursed")) notes.push("The Muthoot files have no disbursal date, so the application date is used as the Muthoot disbursal date.");
+  const missing = EXPECTED.filter((e) => !found.has(e.k)).map((e) => e.name);
+  if (missing.length && rows.length) notes.push("Not uploaded: " + missing.join(", ") + ".");
+  return { rows, found: [...found], notes, fileLog: [...fileLog].map(([k, v]) => ({ name: k, books: v.books, sheets: [...v.sheets].map(([t, n]) => t + (n ? ` (${fmtN(n)} rows)` : "")) })) };
+}
+
+function applyData(rows, meta) {
+  DATA = rows; SOURCE = meta;
+  if (meta.kind === "default") { TODAY = new Date(DEFAULT.today); START = addDays(TODAY, -150); }
+  else {
+    let mx = "", mn = "9999"; for (const r of rows) { if (r.created > mx) mx = r.created; if (r.disbDate > mx) mx = r.disbDate; if (r.created && r.created < mn) mn = r.created; }
+    TODAY = addDays(pd(mx), 1); START = pd(mn);
+  }
+  YDAY = addDays(TODAY, -1);
+  indexData();
+  const po = partnerOpts(); cfg.partners = cfg.partners.filter((x) => po.includes(x)); pruneFilters();
+  renderHero(); renderSources(); renderAll(); persist();
+}
+function renderHero() {
+  $("srcDot").classList.toggle("on", SOURCE.kind !== "default");
+}
+function renderSources() {
+  const up = SOURCE.kind !== "default";
+  $("usingBox").className = "using " + (up ? "up" : "def");
+  $("usingBox").innerHTML = up
+    ? `<b>Using uploaded data</b>${fmtN(DATA.length)} leads from ${esc(SOURCE.files.join(", "))}. Uploaded ${esc(SOURCE.at)}. Kept in this browser until you switch back.`
+    : `<b>Using default data</b>${fmtN(DATA.length)} dummy leads with the same columns as your reports. Upload the files below to use real data instead.`;
+  $("srcList").innerHTML = EXPECTED.map((e) => {
+    const ok = up && SOURCE.found.includes(e.k);
+    return `<div class="srcf ${ok ? "ok" : ""}"><div class="ic">${ok ? "✓" : "–"}</div><div><div class="n">${e.name}</div><div class="d">${esc(e.file)}<br>${esc(e.gives)}</div>${ok ? `<div class="st">Loaded</div>` : up ? `<div class="d" style="color:#9a3412">Not uploaded</div>` : ""}</div></div>`;
+  }).join("");
+  $("useDefault").disabled = !up;
+  const log = up ? SOURCE.log : null;
+  $("loadLog").hidden = !log;
+  if (log) $("loadLog").innerHTML = log;
+}
+function logHtml(res) {
+  return `<b>What was read</b><ul>${res.fileLog.map((f) => `<li><b>${esc(f.name)}</b>${f.books > 1 ? ` — ${f.books} workbooks` : ""}<ul>${[...new Set(f.sheets)].slice(0, 8).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></li>`).join("")}</ul>` +
+    (res.notes.length ? `<b>Notes</b><ul>${res.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "");
+}
+async function handleFiles(list) {
+  const files = [...list]; if (!files.length) return;
+  $("loadLog").hidden = false; $("loadLog").innerHTML = "Reading " + files.length + " file" + (files.length > 1 ? "s" : "") + "…";
+  try {
+    const res = buildFromBooks(await readFiles(files));
+    if (!res.rows.length) { $("loadLog").innerHTML = `<b>No lead rows found.</b> Still using the ${SOURCE.kind === "default" ? "default" : "previous"} data.` + logHtml(res); return; }
+    const meta = { kind: "upload", files: files.map((f) => f.name), found: res.found, at: new Date().toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }), log: logHtml(res) };
+    applyData(res.rows, meta);
+    try { localStorage.setItem(SRC_KEY, JSON.stringify({ meta, rows: res.rows })); } catch (e) { meta.log += "<p>Too large to remember in this browser — you'll need to upload again after a reload.</p>"; renderSources(); }
+    toast(`Now using ${fmtN(res.rows.length)} leads from your upload`);
+  } catch (err) { $("loadLog").innerHTML = `<b>Couldn't read the files.</b> ${esc(err.message)}`; }
+}
+
+function openDrawer(open) {
+  $("drawer").classList.toggle("open", open); $("drawerBg").hidden = !open;
+  $("drawer").setAttribute("aria-hidden", String(!open)); $("srcTab").setAttribute("aria-expanded", String(open));
+}
+$("srcTab").onclick = () => openDrawer(!$("drawer").classList.contains("open"));
+$("drawerClose").onclick = $("drawerBg").onclick = () => openDrawer(false);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") openDrawer(false); });
+$("fileIn").onchange = (e) => { handleFiles(e.target.files); e.target.value = ""; };
+["dragenter", "dragover"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", (e) => handleFiles(e.dataTransfer.files));
+$("useDefault").onclick = () => { try { localStorage.removeItem(SRC_KEY); } catch (e) {} applyData(DEFAULT.data, { kind: "default" }); toast("Back to the default dummy data"); };
+
+/* =====================================================================
+   12. Boot
+   ===================================================================== */
+indexData();
+initFilters();
+let saved = null; try { saved = JSON.parse(localStorage.getItem(SRC_KEY) || "null"); } catch (e) {}
+if (saved && saved.rows && saved.rows.length) applyData(saved.rows, saved.meta);
+else { renderHero(); renderSources(); renderAll(); persist(); }
+</script>
+</body>
+</html>
